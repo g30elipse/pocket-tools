@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Snooker" />
 <meta name="theme-color" content="#0b3d2a" />
 <link rel="apple-touch-icon" href="icon-snooker.png" />
+<link rel="manifest" href="manifest.webmanifest" />
 <title>Snooker Scorer</title>
 <style>
   html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
@@ -15,47 +16,67 @@
   button { -webkit-user-select: none; user-select: none; }
   :root { --bg: #0b3d2a; --felt: #0f5a3c; --card: #0a2e20; --ink: #f4f1e8; --muted: #a9c5b6; --gold: #f2c14e; --line: #1d6b4a; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(ellipse at top, var(--felt), var(--bg)); color: var(--ink); min-height: 100vh; }
-  .wrap { max-width: 640px; margin: 0 auto; padding: 14px 12px 40px; }
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  h1 { font-size: 20px; margin: 0; letter-spacing: .02em; }
-  .match { color: var(--muted); font-size: 14px; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(ellipse at top, var(--felt), var(--bg)); background-attachment: fixed; color: var(--ink); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 12px calc(36px + env(safe-area-inset-bottom)); }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .hleft { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .back { display: inline-flex; align-items: center; padding: 6px 11px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--muted); background: rgba(0,0,0,.22); border: 1px solid var(--line); text-decoration: none; flex: none; }
+  h1 { font-size: 19px; font-weight: 800; margin: 0; letter-spacing: -.01em; white-space: nowrap; }
+  .match { color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
   .players { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .p { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 12px; text-align: center; transition: border-color .2s, box-shadow .2s; }
-  .p.on { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(242,193,78,.25); }
-  .p input { width: 100%; background: transparent; border: 0; color: var(--ink); text-align: center; font-size: 17px; font-weight: 700; outline: none; }
-  .score { font-size: 56px; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
-  .meta { color: var(--muted); font-size: 13px; }
-  .brk { color: var(--gold); font-weight: 700; font-size: 15px; min-height: 20px; }
-  .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
-  .info div { background: var(--card); border-radius: 12px; padding: 8px; text-align: center; font-size: 12px; color: var(--muted); }
-  .info b { display: block; color: var(--ink); font-size: 20px; }
-  .alert { text-align: center; color: #ffb4a6; font-weight: 700; min-height: 22px; margin-bottom: 6px; }
-  .balls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 6px 0 12px; }
-  .ball { aspect-ratio: 1; border-radius: 50%; border: 0; font-size: 22px; font-weight: 800; cursor: pointer; box-shadow: inset -6px -8px 14px rgba(0,0,0,.35), 0 4px 10px rgba(0,0,0,.35); }
-  .ball:disabled { opacity: .22; box-shadow: none; }
-  .ball:active:not(:disabled) { transform: scale(.94); }
-  .red { background: #c8102e; color: #fff; } .yellow { background: #f6d32d; color: #222; } .green { background: #1f8f4e; color: #fff; }
-  .brown { background: #7a4a24; color: #fff; } .blue { background: #1f5fd1; color: #fff; } .pink { background: #f49ac1; color: #222; } .black { background: #111; color: #fff; }
+  .p { position: relative; background: linear-gradient(180deg, rgba(16,64,44,.55), var(--card)); border: 2px solid var(--line); border-radius: 18px; padding: 12px 10px; text-align: center; transition: border-color .2s, box-shadow .2s, transform .2s; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 6px 16px rgba(0,0,0,.25); }
+  .p.on { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(242,193,78,.22), 0 10px 22px rgba(0,0,0,.35); }
+  .p.on::after { content: ""; position: absolute; top: 9px; right: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+  .p input { width: 100%; background: transparent; border: 0; color: var(--ink); text-align: center; font-size: 16px; font-weight: 700; outline: none; padding: 0 12px; }
+  .score { font-size: 54px; font-weight: 800; line-height: 1.06; font-variant-numeric: tabular-nums; margin: 4px 0 2px; }
+  .meta { color: var(--muted); font-size: 12px; }
+  .meta b, .meta span { color: var(--ink); font-weight: 700; }
+  .brk { color: var(--gold); font-weight: 800; font-size: 13px; min-height: 19px; margin-top: 3px; letter-spacing: .02em; }
+  .info { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 8px; }
+  .info div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 6px; text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .info b { display: block; color: var(--ink); font-size: 20px; font-variant-numeric: tabular-nums; margin-top: 2px; letter-spacing: 0; }
+  .alert { text-align: center; color: #ffd0c6; font-size: 13px; font-weight: 700; min-height: 28px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+  .alert:not(:empty) { background: rgba(0,0,0,.22); border: 1px solid rgba(255,180,166,.28); border-radius: 999px; padding: 4px 12px; }
+  .balls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin: 4px 0 14px; }
+  .ball { aspect-ratio: 1; border-radius: 50%; border: 0; font-size: 22px; font-weight: 800; cursor: pointer;
+    box-shadow: inset -6px -9px 14px rgba(0,0,0,.42), inset 3px 3px 6px rgba(255,255,255,.22), 0 6px 14px rgba(0,0,0,.38);
+    transition: transform .12s, opacity .18s, filter .18s; }
+  .ball:disabled { opacity: .2; filter: saturate(.35); box-shadow: none; cursor: default; }
+  .ball:active:not(:disabled) { transform: scale(.93); }
+  .red { background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.42), transparent 34%), #c8102e; color: #fff; }
+  .yellow { background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.55), transparent 34%), #f6d32d; color: #222; }
+  .green { background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.38), transparent 34%), #1f8f4e; color: #fff; }
+  .brown { background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.36), transparent 34%), #7a4a24; color: #fff; }
+  .blue { background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.42), transparent 34%), #1f5fd1; color: #fff; }
+  .pink { background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.55), transparent 34%), #f49ac1; color: #222; }
+  .black { background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.32), transparent 34%), #151515; color: #fff; }
   .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-  .btn { border: 0; border-radius: 12px; padding: 14px 8px; font-size: 15px; font-weight: 700; cursor: pointer; background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+  .btn { border: 1px solid var(--line); border-radius: 13px; padding: 13px 8px; font-size: 14px; font-weight: 700; cursor: pointer; background: var(--card); color: var(--ink); transition: transform .12s; }
+  .btn:active:not(:disabled) { transform: scale(.97); }
+  .btn:disabled { opacity: .35; cursor: default; }
   .btn.warn { background: #7a1f1f; border-color: #a33; }
   .btn.gold { background: var(--gold); color: #1d1d1d; border-color: var(--gold); }
   .fouls { display: none; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
   .fouls.show { display: grid; }
-  .log { background: var(--card); border-radius: 12px; padding: 10px; font-size: 13px; color: var(--muted); max-height: 130px; overflow: auto; }
+  .log { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; font-size: 13px; color: var(--muted); max-height: 120px; overflow: auto; }
   .log div { padding: 2px 0; }
-  .settings { display: flex; gap: 8px; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; margin-top: 10px; flex-wrap: wrap; }
-  select { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px; font-size: 16px; }
-  #banner { position: fixed; inset: 0; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; text-align: center; padding: 20px; }
+  .settings { display: flex; gap: 8px; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; margin-top: 12px; flex-wrap: wrap; }
+  .fhist { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 9px 12px; font-size: 13px; color: var(--muted); margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .fhist span { background: rgba(255,255,255,.07); border-radius: 999px; padding: 3px 9px; color: var(--ink); font-variant-numeric: tabular-nums; font-size: 12px; }
+  .snd { border: 1px solid var(--line); background: rgba(0,0,0,.22); color: var(--ink); border-radius: 999px; padding: 5px 10px; font-size: 14px; cursor: pointer; transition: opacity .15s, border-color .15s, transform .12s; }
+  .snd:active { transform: scale(.94); }
+  .wake { opacity: .55; }
+  .wake.on { opacity: 1; border-color: var(--gold); }
+  select { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; font-size: 14px; }
+  #banner { position: fixed; inset: 0; background: rgba(0,0,0,.75); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; text-align: center; padding: 20px; z-index: 40; }
   #banner.show { display: flex; }
-  #banner .box { background: var(--card); border: 2px solid var(--gold); border-radius: 18px; padding: 24px; max-width: 360px; }
+  #banner .box { background: var(--card); border: 2px solid var(--gold); border-radius: 20px; padding: 24px; max-width: 360px; box-shadow: 0 20px 44px rgba(0,0,0,.55); }
   #banner h2 { margin: 0 0 6px; color: var(--gold); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><h1>🎱 Snooker Scorer</h1><div class="match" id="matchInfo"></div></header>
+  <header><div class="hleft"><a class="back" href="./">← Tools</a><h1>🎱 Snooker</h1></div><div style="display:flex;align-items:center;gap:6px"><div class="match" id="matchInfo"></div><button id="wakeBtn" class="snd wake" aria-label="Keep screen awake" title="Keep screen awake">☀️</button><button id="snd" class="snd" aria-label="Sound">🔊</button></div></header>
 
   <div class="players">
     <div class="p" id="p0"><input id="n0" value="Player 1" /><div class="score" id="s0">0</div><div class="meta">Frames <b id="f0">0</b> · HB <span id="hb0">0</span></div><div class="brk" id="b0"></div></div>
@@ -96,8 +117,9 @@
   </div>
 
   <div class="log" id="log"></div>
+  <div class="fhist" id="fhist" hidden></div>
   <div class="settings">Best of <select id="bestOf"><option>1</option><option>3</option><option selected>5</option><option>7</option><option>9</option><option>11</option></select>
-    · Reds <select id="redsSel"><option>6</option><option>10</option><option selected>15</option></select> (applies to next frame)</div>
+    · Reds <select id="redsSel"><option>6</option><option>10</option><option selected>15</option></select> (next frame)</div>
 </div>
 <div id="banner"><div class="box"><h2 id="banTitle"></h2><div id="banText"></div><br/><button class="btn gold" id="banOk">Next frame</button></div></div>
 
@@ -105,10 +127,29 @@
 const $ = (id) => document.getElementById(id);
 const NAMES = ["", "Red", "Yellow", "Green", "Brown", "Blue", "Pink", "Black"];
 let S, hist = [];
+function haptic() {
+  try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+  try { const l = document.createElement("label"); l.style.display = "none"; const i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch", ""); l.appendChild(i); document.head.appendChild(l); l.click(); l.remove(); } catch (e) {}
+}
+let AC = null, soundOn = true;
+try { soundOn = localStorage.getItem("snk-sound") !== "0"; } catch (e) {}
+function ensureAudio() {
+  if (!soundOn) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.resume) AC.resume(); } catch (e) {}
+}
+function tone(f0, f1, dur, type = "sine", vol = 0.1) {
+  if (!soundOn || !AC) return;
+  try { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime; o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.02); } catch (e) {}
+}
+const potS = (v) => tone(380 + v * 55, 520 + v * 70, 0.07, "sine", 0.11);
+const foulS = () => tone(240, 140, 0.18, "sawtooth", 0.07);
+const winS = () => { tone(660, 660, 0.25, "triangle", 0.09); setTimeout(() => tone(990, 990, 0.35, "triangle", 0.07), 90); };
+
 function fresh(keep) {
   const reds = +($("redsSel")?.value || 15);
   return {
     names: keep ? keep.names : ["Player 1", "Player 2"], frames: keep ? keep.frames : [0, 0], hb: keep ? keep.hb : [0, 0],
+    fhist: keep ? (keep.fhist || []) : [],
     bestOf: keep ? keep.bestOf : 5, score: [0, 0], turn: keep ? (keep.starter ^ 1) : 0, starter: keep ? (keep.starter ^ 1) : 0,
     reds, onColour: false, next: null /* next colour in the clearance, 2..7 */, brk: 0, freeBall: false, log: [], over: false,
   };
@@ -130,24 +171,28 @@ function endVisit() {
   S.onColour = false;
 }
 function pot(v) {
+  ensureAudio(); haptic();
   push(); const p = S.turn;
   if (S.freeBall) { // free ball counts as a red (or as the lowest colour in the clearance)
     const val = S.next ? S.next : 1; S.score[p] += val; S.brk += val; log(`${nm(p)} free ball (${val})`); S.freeBall = false;
+    potS(val);
     if (!S.next) S.onColour = true; return render();
   }
-  if (v === 1) { S.reds--; S.score[p] += 1; S.brk += 1; S.onColour = true; }
-  else if (S.onColour) { S.score[p] += v; S.brk += v; S.onColour = false; if (S.reds === 0) S.next = 2; }
+  if (v === 1) { S.reds--; S.score[p] += 1; S.brk += 1; S.onColour = true; potS(1); }
+  else if (S.onColour) { S.score[p] += v; S.brk += v; S.onColour = false; potS(v); if (S.reds === 0) S.next = 2; }
   else if (S.next === v) {
     S.score[p] += v; S.brk += v; S.next = v === 7 ? null : v + 1;
     if (v === 7) return finishFrame();
+    potS(v);
   }
   render();
 }
 function finishFrame() {
   if (S.brk > S.hb[S.turn]) S.hb[S.turn] = S.brk;
-  if (S.score[0] === S.score[1]) { S.next = 7; S.brk = 0; S.respot = true; log("Scores level: black re-spotted"); return render(); }
+  if (S.score[0] === S.score[1]) { S.next = 7; S.brk = 0; S.respot = true; log("Scores level: black re-spotted"); potS(7); return render(); }
   const w = S.score[0] > S.score[1] ? 0 : 1; S.frames[w]++; S.over = true;
-  log(`Frame to ${nm(w)} ${S.score[w]}–${S.score[w ^ 1]}`);
+  S.fhist = S.fhist || []; S.fhist.push({ s0: S.score[0], s1: S.score[1], w });
+  log(`Frame to ${nm(w)} ${S.score[w]}–${S.score[w ^ 1]}`); winS();
   const need = Math.ceil(S.bestOf / 2), won = S.frames[w] >= need;
   $("banTitle").textContent = won ? `🏆 ${nm(w)} wins the match!` : `Frame to ${nm(w)}`;
   $("banText").textContent = `${S.score[w]}–${S.score[w ^ 1]} · Frames ${S.frames[0]}–${S.frames[1]}`;
@@ -155,6 +200,7 @@ function finishFrame() {
   $("banner").classList.add("show"); $("banner").dataset.won = won ? "1" : ""; render();
 }
 function foul(n) {
+  ensureAudio(); haptic(); foulS();
   push(); const p = S.turn, pen = Math.max(4, n);
   S.score[opp()] += pen; log(`Foul by ${nm(p)}: ${pen} to ${nm(opp())}`);
   endVisit(); S.turn = opp(); $("fouls").classList.remove("show");
@@ -186,23 +232,75 @@ function render() {
   $("freeBall").disabled = !S.freeBall || S.over;
   $("redOff").disabled = S.reds === 0;
   $("log").innerHTML = S.log.map((l) => `<div>${l.replace(/</g, "&lt;")}</div>`).join("") || "<div>Tap a ball when it's potted. Miss/Safety ends the visit.</div>";
+  const fh = S.fhist || [];
+  $("fhist").hidden = !fh.length;
+  if (fh.length) $("fhist").innerHTML = `<b>Frames:</b>` + fh.map((f, idx) => `<span>F${idx + 1}: ${f.s0}–${f.s1} (${nm(f.w).replace(/</g, "&lt;")})</span>`).join("");
   $("bestOf").value = S.bestOf; save();
 }
 document.querySelectorAll(".ball[data-v]").forEach((b) => (b.onclick = () => pot(+b.dataset.v)));
 $("freeBall").onclick = () => pot(0);
-$("endTurn").onclick = () => { push(); endVisit(); S.turn = opp(); render(); };
-$("foulBtn").onclick = () => $("fouls").classList.toggle("show");
+$("endTurn").onclick = () => { ensureAudio(); haptic(); push(); endVisit(); S.turn = opp(); render(); };
+$("foulBtn").onclick = () => { haptic(); $("fouls").classList.toggle("show"); };
 document.querySelectorAll("[data-f]").forEach((b) => (b.onclick = () => foul(+b.dataset.f)));
-$("undo").onclick = () => { if (!hist.length) return; S = JSON.parse(hist.pop()); $("banner").classList.remove("show"); render(); };
-$("redOff").onclick = () => { if (S.reds > 0) { push(); S.reds--; log("Red off the table (not scored)"); if (S.reds === 0 && !S.onColour) S.next = 2; render(); } };
-$("concede").onclick = () => { if (confirm("End this frame now (concession)? Higher score takes it.")) { push(); if (S.score[0] === S.score[1]) { alert("Scores are level: play on."); hist.pop(); return; } finishFrame(); } };
-$("newMatch").onclick = () => { if (confirm("Start a new match? Scores and frames reset.")) { push(); const names = S.names; S = fresh(); S.names = names; S.bestOf = +$("bestOf").value; render(); } };
-$("banOk").onclick = () => { $("banner").classList.remove("show"); push();
+$("undo").onclick = () => { if (!hist.length) return; haptic(); S = JSON.parse(hist.pop()); $("banner").classList.remove("show"); render(); };
+$("redOff").onclick = () => { if (S.reds > 0) { haptic(); push(); S.reds--; log("Red off the table (not scored)"); if (S.reds === 0 && !S.onColour) S.next = 2; render(); } };
+$("concede").onclick = () => { if (confirm("End this frame now (concession)? Higher score takes it.")) { ensureAudio(); haptic(); push(); if (S.score[0] === S.score[1]) { alert("Scores are level: play on."); hist.pop(); return; } finishFrame(); } };
+$("newMatch").onclick = () => { if (confirm("Start a new match? Scores and frames reset.")) { haptic(); push(); const names = S.names; S = fresh(); S.names = names; S.bestOf = +$("bestOf").value; render(); } };
+$("banOk").onclick = () => { haptic(); $("banner").classList.remove("show"); push();
   if ($("banner").dataset.won) { const names = S.names, bo = S.bestOf; S = fresh(); S.names = names; S.bestOf = bo; } else S = fresh(S); render(); };
 $("bestOf").onchange = () => { S.bestOf = +$("bestOf").value; render(); };
+$("snd").textContent = soundOn ? "🔊" : "🔇";
+$("snd").onclick = () => { soundOn = !soundOn; try { localStorage.setItem("snk-sound", soundOn ? "1" : "0"); } catch (e) {} $("snd").textContent = soundOn ? "🔊" : "🔇"; haptic(); if (soundOn) { ensureAudio(); potS(3); } };
 for (const i of [0, 1]) $("n" + i).oninput = (e) => { S.names[i] = e.target.value; save(); };
 try { S = JSON.parse(localStorage.getItem("snk")) || fresh(); } catch (e) { S = fresh(); }
+if (!Array.isArray(S.fhist)) S.fhist = [];
+const hp = new URLSearchParams(location.hash.replace(/^#/, ""));
+if (hp.has("p1") || hp.has("p2")) {
+  S = fresh();
+  S.names = [hp.get("p1") || "Player 1", hp.get("p2") || "Player 2"];
+  save();
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+}
 render();
+// ---- screen wake lock ----
+const wakeBtn = $("wakeBtn");
+let wakeOn = true, wakeSentinel = null;
+try { wakeOn = localStorage.getItem("snk-wake") !== "0"; } catch (e) {}
+function renderWake() {
+  if (!wakeBtn) return;
+  if (!("wakeLock" in navigator)) { wakeBtn.hidden = true; return; }
+  wakeBtn.hidden = false;
+  wakeBtn.classList.toggle("on", wakeOn);
+  wakeBtn.textContent = wakeOn ? "☀️" : "🌙";
+  wakeBtn.title = wakeOn ? "Screen stays awake (tap to allow sleep)" : "Screen sleep allowed (tap to keep awake)";
+  wakeBtn.setAttribute("aria-pressed", String(wakeOn));
+}
+async function syncWake() {
+  if (!("wakeLock" in navigator)) return;
+  if (!wakeOn) {
+    if (wakeSentinel) { try { await wakeSentinel.release(); } catch (e) {} wakeSentinel = null; }
+    return renderWake();
+  }
+  if (wakeSentinel || document.visibilityState === "hidden") return renderWake();
+  try {
+    wakeSentinel = await navigator.wakeLock.request("screen");
+    wakeSentinel.addEventListener("release", () => { wakeSentinel = null; renderWake(); });
+  } catch (e) {}
+  renderWake();
+}
+if (wakeBtn) {
+  wakeBtn.onclick = () => {
+    wakeOn = !wakeOn;
+    try { localStorage.setItem("snk-wake", wakeOn ? "1" : "0"); } catch (e) {}
+    haptic();
+    syncWake();
+  };
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && wakeOn) syncWake(); });
+document.addEventListener("pointerdown", () => { if (wakeOn && !wakeSentinel) syncWake(); }, { passive: true });
+renderWake();
+syncWake();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(() => {});
 </script>
 <script>
   // no zoom: block pinch + double-tap zoom (iOS ignores user-scalable=no on its own)

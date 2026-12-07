@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Matchmaker" />
 <meta name="theme-color" content="#0f172a" />
 <link rel="apple-touch-icon" href="icon-matchmaker.png" />
+<link rel="manifest" href="manifest.webmanifest" />
 <title>Matchmaker</title>
 <style>
   html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
@@ -15,24 +16,30 @@
   button { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
   :root { --bg: #0f172a; --card: #1e293b; --ink: #f1f5f9; --muted: #94a3b8; --acc: #f97316; --acc2: #22c55e; --line: #334155; }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
-  h1 { margin: 6px 0 4px; font-size: 28px; }
-  .sub { color: var(--muted); margin: 0 0 18px; font-size: 15px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-  label { display: block; font-weight: 600; margin-bottom: 8px; }
-  textarea { width: 100%; min-height: 150px; resize: vertical; border-radius: 12px; border: 1px solid var(--line); background: #0b1220; color: var(--ink); padding: 12px; font-size: 16px; line-height: 1.4; }
-  .hint { color: var(--muted); font-size: 13px; margin-top: 6px; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .seg { display: inline-flex; background: #0b1220; border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
-  .seg button { border: 0; background: transparent; color: var(--muted); padding: 8px 10px; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .seg button.on { background: var(--acc); color: #fff; }
-  .seg.sp button.on { background: #334155; color: #fff; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(ellipse at 20% 0%, #1e293b 0%, var(--bg) 55%, #090d16 100%); background-attachment: fixed; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(52px + env(safe-area-inset-bottom)); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .back { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--muted); background: rgba(11,18,32,.65); border: 1px solid var(--line); text-decoration: none; transition: transform .12s; }
+  .back:active { transform: scale(.96); }
+  h1 { margin: 2px 0 4px; font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+  .sub { color: var(--muted); margin: 0 0 16px; font-size: 14px; line-height: 1.4; }
+  .card { background: linear-gradient(180deg, rgba(34,47,68,.88), var(--card)); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 10px 26px rgba(0,0,0,.28); }
+  label { display: block; font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+  textarea { width: 100%; min-height: 104px; resize: vertical; border-radius: 12px; border: 1px solid var(--line); background: #0b1220; color: var(--ink); padding: 11px 12px; font-size: 16px; line-height: 1.4; font-family: inherit; outline: none; transition: border-color .18s; }
+  textarea:focus, input:focus, select:focus { border-color: var(--acc); }
+  .hint { color: var(--muted); font-size: 12.5px; margin-top: 8px; line-height: 1.4; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .seg { display: inline-flex; background: #0b1220; border: 1px solid var(--line); border-radius: 13px; padding: 4px; }
+  .seg.modes { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 9px 8px; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; white-space: nowrap; }
+  .seg button.on { background: var(--acc); color: #fff; box-shadow: 0 2px 8px rgba(249,115,22,.35); }
+  .seg.sp button.on { background: #334155; color: #fff; box-shadow: none; }
   body.drawing .seg, body.drawing #go, body.drawing #clear { opacity: .45; pointer-events: none; }
-  input[type=number] { width: 70px; padding: 8px; border-radius: 10px; border: 1px solid var(--line); background: #0b1220; color: var(--ink); font-size: 16px; }
-  .btn { border: 0; border-radius: 12px; padding: 12px 18px; font-size: 16px; font-weight: 700; cursor: pointer; }
-  .btn.sm { padding: 9px 12px; font-size: 16px; }
-  .go { background: var(--acc); color: #fff; flex: 1; min-width: 160px; }
+  input[type=number] { width: 66px; padding: 8px; border-radius: 10px; border: 1px solid var(--line); background: #0b1220; color: var(--ink); font-size: 16px; font-weight: 600; outline: none; }
+  .btn { border: 0; border-radius: 13px; padding: 12px 16px; font-size: 15px; font-weight: 700; cursor: pointer; transition: transform .12s, border-color .15s; min-height: 44px; }
+  .btn:active { transform: scale(.97); }
+  .btn.sm { padding: 8px 12px; font-size: 14px; min-height: 38px; }
+  .go { background: linear-gradient(180deg, #fb923c, var(--acc)); color: #fff; flex: 1; min-width: 150px; box-shadow: 0 6px 16px rgba(249,115,22,.28); }
   .ghost { background: #0b1220; color: var(--ink); border: 1px solid var(--line); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
   .grp { background: #0b1220; border: 1px solid var(--line); border-radius: 12px; padding: 12px; animation: pop .35s ease both; }
@@ -83,11 +90,15 @@
   .ko-heads div { width: 124px; flex: none; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); font-weight: 700; }
   .ko-in { position: relative; display: flex; gap: 22px; padding: 0 2px; }
   .ko-col { display: flex; flex-direction: column; justify-content: space-around; width: 124px; flex: none; position: relative; z-index: 1; }
-  .ko-m { height: 64px; background: #0b1220; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .ko-p { height: 31px; display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+  .ko-m { position: relative; height: 64px; background: #0b1220; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .ko-p { height: 31px; display: flex; align-items: center; gap: 6px; padding: 0 22px 0 8px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
   .ko-p + .ko-p { border-top: 1px solid var(--line); }
   .ko-p .dot { width: 12px; height: 12px; }
-  .ko-p span.t { overflow: hidden; text-overflow: ellipsis; }
+  .ko-p span.t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .ko-p .ks { flex: none; font-size: 12px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ko-p.win .ks { color: var(--acc2); }
+  .ko-act { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 20px; height: 22px; border: 0; border-radius: 6px; background: rgba(30,41,59,.9); color: var(--muted); font-size: 11px; padding: 0; line-height: 1; cursor: pointer; z-index: 2; }
+  .ko-act:hover { color: #fff; background: #334155; }
   .ko-p.tbd { color: #475569; cursor: default; }
   .ko-p.bye { color: #64748b; font-style: italic; font-size: 12px; cursor: default; }
   .ko-p.win, .ko-p.adv { color: var(--acc2); font-weight: 800; background: rgba(34,197,94,.1); }
@@ -106,7 +117,7 @@
   .lg-tbl th:nth-child(2), .lg-tbl td:nth-child(2) { text-align: left; width: 100%; }
   .lg-tbl td.pts { font-weight: 800; color: var(--acc); }
   .lg-tbl tr.top td { background: rgba(249,115,22,.08); }
-  .lg-tbl .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; display: block; }
+  .lg-tbl .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: clamp(130px, 34vw, 240px); display: block; }
   .lg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
   .lg-head h2 { margin: 0; font-size: 18px; }
   .lg-prog { color: var(--muted); font-size: 13px; }
@@ -114,40 +125,71 @@
   .rnd { background: #0b1220; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
   .rnd.anim { animation: pop .4s ease both; }
   .rnd h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); }
-  .fx { display: grid; grid-template-columns: 1fr 52px 10px 52px 1fr; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px dashed var(--line); }
+  .fx { display: grid; grid-template-columns: 1fr 48px 10px 48px 1fr 30px; align-items: center; gap: 5px; padding: 6px 0; border-top: 1px dashed var(--line); }
   .fx:first-of-type { border-top: 0; }
   .fx .h { text-align: right; } .fx .a { text-align: left; }
-  .fx .h, .fx .a { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fx .h, .fx .a { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fx .win { color: var(--acc2); font-weight: 700; }
-  .fx input { width: 52px; height: 44px; text-align: center; padding: 0; font-size: 18px; font-weight: 700; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  .fx input { width: 48px; height: 42px; text-align: center; padding: 0; font-size: 18px; font-weight: 700; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
   .fx .dash { color: var(--muted); text-align: center; }
+  .fx-go { width: 30px; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--muted); font-size: 14px; padding: 0; cursor: pointer; }
   .rnd .byeln { color: var(--muted); font-size: 14px; padding-top: 6px; border-top: 1px dashed var(--line); }
   select { padding: 8px; border-radius: 10px; border: 1px solid var(--line); background: #0b1220; color: var(--ink); font-size: 16px; }
   #leagueOpt input[type=number] { width: 56px; }
-  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--acc2); color: #04210f; padding: 10px 16px; border-radius: 10px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 70; }
+  .roster { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .roster-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; color: var(--muted); }
+  .roster-top button { background: none; border: 0; color: var(--acc); font-size: 13px; font-weight: 600; padding: 2px 6px; cursor: pointer; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: #0b1220; color: var(--ink); border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: 600; cursor: pointer; transition: opacity .15s, border-color .15s; }
+  .pill:not(.off) { border-color: rgba(34,197,94,.45); }
+  .pill.off { opacity: .42; text-decoration: line-through; }
+  .playoff-bar { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--muted); }
+  .playoff-bar .btn.sm { padding: 7px 11px; font-size: 13px; }
+  .modal { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.72); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal.show { display: flex; }
+  .modal-box { width: 100%; max-width: 360px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; box-shadow: 0 22px 48px rgba(0,0,0,.6); animation: pop .22s ease; }
+  .modal-box h3 { margin: 0 0 12px; font-size: 16px; text-align: center; }
+  .modal-sc { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .modal-sc div { text-align: center; }
+  .modal-sc span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .modal-sc input { width: 64px; height: 42px; text-align: center; font-size: 18px; font-weight: 700; border-radius: 10px; border: 1px solid var(--line); background: #0b1220; color: var(--ink); }
+  .modal-acts { display: flex; flex-direction: column; gap: 8px; }
+  .modal-acts .row { gap: 8px; }
+  .modal-acts .btn { flex: 1; font-size: 14px; padding: 10px 12px; }
+  .next-act { margin-top: 12px; background: linear-gradient(180deg, rgba(249,115,22,.1), rgba(15,23,42,.55)); border: 1px solid rgba(249,115,22,.35); border-radius: 16px; padding: 14px 16px; }
+  .next-lbl { display: block; color: #fed7aa; font-size: 13.5px; font-weight: 700; margin-bottom: 10px; }
+  .next-act .row button { flex: 1; min-width: 130px; }
+  body.drawing .next-act { opacity: .45; pointer-events: none; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--acc2); color: #04210f; padding: 10px 16px; border-radius: 999px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 70; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="topbar"><a class="back" href="./">← Tools</a></div>
   <h1>🎲 Matchmaker</h1>
-  <p class="sub">Type the usernames, then draw pairs, teams, a league or a knockout bracket.</p>
+  <p class="sub">Draw pairs, teams, a round-robin league, or a knockout bracket.</p>
 
   <div class="card">
     <label for="names">Usernames <span id="count" class="count"></span></label>
     <textarea id="names" placeholder="One per line (or separated by commas)&#10;alex&#10;priya&#10;sam&#10;rahul"></textarea>
-    <div class="hint">Duplicates and empty lines are ignored. If the numbers don&rsquo;t divide evenly, the extras get a bye. Your list is saved on this device.</div>
+    <div id="rosterWrap" class="roster" hidden>
+      <div class="roster-top"><span>Tap to toggle who&rsquo;s playing today</span><span><button id="allIn" type="button">All in</button><button id="allOut" type="button">All out</button></span></div>
+      <div id="pills" class="pills"></div>
+    </div>
+    <div class="hint">Duplicates and empty lines are ignored. Your list is saved on this device.</div>
   </div>
 
   <div class="card">
     <div class="row">
-      <div class="seg" role="tablist">
+      <div class="seg modes" role="tablist">
         <button id="mPairs" class="on">Pairs</button>
         <button id="mTeams">Teams</button>
         <button id="mLeague">League</button>
         <button id="mKO">Knockout</button>
       </div>
-      <span id="teamOpt" style="display:none">
+      <span id="teamOpt" style="display:none;margin-top:4px">
         <input id="teams" type="number" min="2" value="2" /> teams
+        <select id="teamExtra" style="margin-left:6px"><option value="bye">Extras sit out</option><option value="join">Extras join</option></select>
       </span>
     </div>
     <div id="leagueOpt" class="row" style="display:none;margin-top:12px">
@@ -167,7 +209,7 @@
       <button id="go" class="btn go">Draw!</button>
       <button id="copy" class="btn ghost">Copy</button>
       <button id="clear" class="btn ghost">Clear</button>
-      <button id="resetBye" class="btn ghost">Reset byes</button>
+      <button id="resetBye" class="btn ghost">Reset history</button>
     </div>
     <div id="err" class="err"></div>
   </div>
@@ -182,6 +224,31 @@
   <div id="league"></div>
   <div id="ko"></div>
   <p id="note" class="note"></p>
+  <div id="nextAct" class="next-act" hidden>
+    <span id="nextLbl" class="next-lbl"></span>
+    <div class="row">
+      <button id="toLeague" class="btn ghost">🏆 League</button>
+      <button id="toKO" class="btn ghost">⚡ Knockout</button>
+    </div>
+  </div>
+</div>
+<div id="matchSheet" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h3 id="msTitle">Match</h3>
+    <div id="msScores" class="modal-sc" hidden>
+      <div><span id="msNameA"></span><input id="msScA" inputmode="numeric" pattern="[0-9]*" placeholder="–" /></div>
+      <b style="color:var(--muted)">–</b>
+      <div><span id="msNameB"></span><input id="msScB" inputmode="numeric" pattern="[0-9]*" placeholder="–" /></div>
+    </div>
+    <div class="modal-acts">
+      <button id="msSave" class="btn go" hidden>Save score</button>
+      <div class="row">
+        <button id="msBoard" class="btn ghost">📊 Scoreboard</button>
+        <button id="msSnooker" class="btn ghost">🎱 Snooker</button>
+      </div>
+      <button id="msClose" class="btn ghost">Close</button>
+    </div>
+  </div>
 </div>
 <div id="toast">Copied!</div>
 
@@ -190,22 +257,37 @@
   let mode = "pairs", last = [];
   const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-  const names = () => {
+  const rawNames = () => {
     const seen = new Set(), out = [];
     $("names").value.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean).forEach((n) => {
       const k = n.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(n); }
     });
     return out;
   };
+  const loadOff = () => { try { return new Set(JSON.parse(LS.get("mm-off", "[]"))); } catch (e) { return new Set(); } };
+  let offSet = loadOff();
+  const saveOff = () => LS.set("mm-off", JSON.stringify([...offSet]));
+  const names = () => rawNames().filter((n) => !offSet.has(n.toLowerCase()));
   const rnd = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
   const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // snooker-ball colours, one per name (stable by position in the list)
+  // snooker-ball colours, one per name (stable by position in the active list)
   const COLS = ["#c8102e", "#f2c300", "#0b7a3b", "#7a4a1f", "#1d4ed8", "#f06292", "#151515"];
-  const colOf = (nm) => { const i = names().findIndex((x) => x.toLowerCase() === String(nm).toLowerCase()); return COLS[(i < 0 ? 0 : i) % COLS.length]; };
+  let drawPool = null;
+  const colOf = (nm) => {
+    const pool = drawPool || (mode === "league" && league && league.entries) || (mode === "knockout" && ko && (ko.entries || ko.r1.filter(Boolean))) || names();
+    let i = pool.findIndex((x) => x.toLowerCase() === String(nm).toLowerCase());
+    if (i < 0) i = names().findIndex((x) => x.toLowerCase() === String(nm).toLowerCase());
+    return COLS[(i < 0 ? 0 : i) % COLS.length];
+  };
   const dot = (nm) => `<span class="dot" style="background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.55), rgba(255,255,255,0) 32%), ${colOf(nm)}"></span>`;
-  const initials = (nm) => { const p = String(nm).replace(/^@/, "").trim(); return (p.length <= 2 ? p : p.slice(0, 2)).toUpperCase(); };
+  const initials = (nm) => {
+    const p = String(nm).replace(/^@/, "").trim();
+    const tm = p.match(/^Team\s+(\d+)\b/i); if (tm) return "T" + tm[1];
+    const pr = p.match(/^([^\s&]+).*&\s*([^\s&]+)/); if (pr) return (pr[1][0] + pr[2][0]).toUpperCase();
+    return (p.length <= 2 ? p : p.slice(0, 2)).toUpperCase();
+  };
 
   // ---- feedback: haptics + tiny synthesised sounds ----
   function haptic() {
@@ -249,7 +331,7 @@
   function endDraw() {
     stopPhysics(); $("stage").hidden = true; $("bowl").innerHTML = ""; $("bowl").classList.remove("shake");
     document.querySelectorAll(".flyer, .chip").forEach((e) => e.remove());
-    document.body.classList.remove("drawing"); if (D) clearInterval(D.rattle); D = null;
+    document.body.classList.remove("drawing"); if (D) clearInterval(D.rattle); D = null; drawPool = null;
   }
   function skipDraw() {
     if (!D) return; D.skip = true; clearInterval(D.rattle);
@@ -304,6 +386,7 @@
   function stopPhysics() { if (PH.raf) cancelAnimationFrame(PH.raf); PH.raf = 0; PH.shaking = false; }
 
   function keepVisible(el) {
+    if (!el) return;
     const r = el.getBoundingClientRect(), top = $("stage").hidden ? 8 : $("stage").getBoundingClientRect().bottom + 10;
     if (r.top < top) window.scrollBy(0, r.top - top - 10);
     else if (r.bottom > window.innerHeight - 10) window.scrollBy(0, r.bottom - window.innerHeight + 30);
@@ -353,6 +436,26 @@
   // ---- pairs / teams ----
   const loadByes = () => { try { return JSON.parse(LS.get("mm-byes", "{}")); } catch (e) { return {}; } };
   const saveByes = (b) => LS.set("mm-byes", JSON.stringify(b));
+  const loadPairHist = () => { try { return JSON.parse(LS.get("mm-pairs-hist", "{}")); } catch (e) { return {}; } };
+  const savePairHist = (h) => LS.set("mm-pairs-hist", JSON.stringify(h));
+  const pairKey = (a, b) => [a.toLowerCase(), b.toLowerCase()].sort().join("\u0001");
+  function pickPairsAvoidingRepeats(rest) {
+    const hist = loadPairHist();
+    let best = null, bestScore = Infinity;
+    for (let t = 0; t < 40; t++) {
+      const s = shuffle(rest), gs = [];
+      let sc = 0;
+      for (let i = 0; i < s.length; i += 2) {
+        const a = s[i], b = s[i + 1];
+        gs.push([a, b]);
+        sc += hist[pairKey(a, b)] || 0;
+      }
+      if (sc < bestScore) { bestScore = sc; best = gs; if (sc === 0) break; }
+    }
+    best.forEach(([a, b]) => { const k = pairKey(a, b); hist[k] = (hist[k] || 0) + 1; });
+    savePairHist(hist);
+    return best;
+  }
   function pickByes(list, n) {
     if (n <= 0) return { byes: [], rest: list };
     const b = loadByes(), order = shuffle(list).sort((x, y) => (b[x.toLowerCase()] || 0) - (b[y.toLowerCase()] || 0));
@@ -366,31 +469,46 @@
     $("out").innerHTML = cards.join("");
   }
   async function match() {
-    const list = names(); $("err").textContent = ""; $("note").textContent = "";
-    let size, label, groupsN;
-    if (mode === "pairs") { if (list.length < 2) return fail("Add at least 2 usernames."); size = 2; label = "Pair"; groupsN = Math.floor(list.length / 2); }
-    else {
+    const list = names(); $("err").textContent = ""; $("note").textContent = ""; $("nextAct").hidden = true;
+    let label, groupsN, groups = [], byes = [];
+    if (mode === "pairs") {
+      if (list.length < 2) return fail("Add at least 2 usernames.");
+      label = "Pair"; groupsN = Math.floor(list.length / 2);
+      const picked = pickByes(list, list.length - groupsN * 2);
+      byes = picked.byes;
+      groups = pickPairsAvoidingRepeats(picked.rest);
+    } else {
       groupsN = Math.max(2, parseInt($("teams").value, 10) || 2);
       if (list.length < groupsN) return fail(`Need at least ${groupsN} usernames for ${groupsN} teams.`);
-      size = Math.floor(list.length / groupsN); label = "Team";
+      label = "Team";
+      const extraMode = $("teamExtra") ? $("teamExtra").value : "bye";
+      const base = Math.floor(list.length / groupsN), rem = list.length % groupsN;
+      if (extraMode === "join" || !rem) {
+        const s = shuffle(list);
+        let idx = 0;
+        for (let i = 0; i < groupsN; i++) { const sz = base + (i < rem ? 1 : 0); groups.push(s.slice(idx, idx + sz)); idx += sz; }
+      } else {
+        const picked = pickByes(list, rem);
+        byes = picked.byes;
+        const s = shuffle(picked.rest);
+        for (let i = 0; i < groupsN; i++) groups.push(s.slice(i * base, (i + 1) * base));
+      }
     }
-    const { byes, rest } = pickByes(list, list.length - groupsN * size);
-    const s = shuffle(rest), groups = [];
-    for (let i = 0; i < groupsN; i++) groups.push(s.slice(i * size, (i + 1) * size));
     const byeNote = byes.length ? `${byes.length === 1 ? "1 person gets" : byes.length + " people get"} a bye this round. Byes rotate: whoever has had the fewest goes first.` : "";
     if (speed === "instant") { render(groups, label, byes); $("note").textContent = byeNote; return; }
     beginDraw("bowl");
     slotsHTML(groups, label, byes.length);
     $("out").scrollIntoView({ block: "nearest" });
-    const items = [];
-    if (label === "Team") { for (let j = 0; j < size; j++) groups.forEach((g, i) => items.push({ nm: g[j], id: `sl-${i}-${j}`, cap: `Drawing for Team ${i + 1}…` })); }
+    const items = [], maxSize = Math.max(...groups.map((g) => g.length));
+    if (label === "Team") { for (let j = 0; j < maxSize; j++) groups.forEach((g, i) => { if (j < g.length) items.push({ nm: g[j], id: `sl-${i}-${j}`, cap: `Drawing for Team ${i + 1}…` }); }); }
     else groups.forEach((g, i) => g.forEach((nm, j) => items.push({ nm, id: `sl-${i}-${j}`, cap: `Drawing Pair ${i + 1}…` })));
     byes.forEach((nm, k) => items.push({ nm, id: `sl-b-${k}`, cap: "Sitting out this round…" }));
     await bowlDraw(items);
     endDraw(); dingS();
     render(groups, label, byes, true); $("note").textContent = byeNote;
   }
-  function fail(msg) { $("err").textContent = msg; $("out").innerHTML = ""; last = []; }
+  function fail(msg) { $("err").textContent = msg; $("out").innerHTML = ""; $("nextAct").hidden = true; last = []; }
+  const entryNames = () => last.filter((g) => !g.bye).map((g) => (g.members.length === 1 ? g.members[0] : g.title.startsWith("Pair ") ? g.members.join(" & ") : `${g.title} (${g.members.join(", ")})`));
   function render(groups, label, byes = [], keepHTML = false) {
     last = groups.map((g, i) => ({ title: `${label} ${i + 1}`, members: g }));
     if (byes.length) last.push({ title: "Bye", members: byes, bye: true });
@@ -398,6 +516,10 @@
       <div class="grp${g.bye ? " bye" : ""}" style="animation-delay:${i * 0.05}s"><h3>${g.bye ? "🛋️ Bye (sits out)" : g.title}</h3><ul>${
         g.members.map((m, j) => (!g.bye && label === "Pair" && j === 1 && g.members.length === 2 ? '<div class="vs">&amp;</div>' : "") + `<li>${dot(m)}${esc(m)}</li>`).join("")
       }</ul></div>`).join("");
+    const playable = last.filter((g) => !g.bye);
+    const showNext = (mode === "pairs" || mode === "teams") && playable.length >= 2;
+    $("nextAct").hidden = !showNext;
+    if (showNext) $("nextLbl").textContent = `Play these ${playable.length} ${mode === "pairs" ? "pairs" : "teams"} in a tournament:`;
     $("go").textContent = "Draw again 🔀";
   }
 
@@ -425,14 +547,16 @@
     if (legs === 2) rounds.push(...rounds.map((rd) => rd.map((m) => (m.bye ? { bye: m.bye } : { h: m.a, a: m.h, sh: "", sa: "" }))));
     return rounds;
   }
-  async function createLeague() {
-    const list = names(); $("err").textContent = "";
+  async function createLeague(customList) {
+    const list = Array.isArray(customList) ? customList : names(); $("err").textContent = "";
     if (list.length < 2) return fail("Add at least 2 names for a league.");
     if (league && !confirm("Start a new league? The current fixtures and scores will be wiped.")) return;
+    if (mode !== "league") setMode("league");
     const legs = parseInt($("legs").value, 10) === 2 ? 2 : 1;
     const win = Math.max(0, parseInt($("pWin").value, 10) || 0), draw = Math.max(0, parseInt($("pDraw").value, 10) || 0);
     const order = shuffle(list);
     if (speed !== "instant") {
+      drawPool = list;
       $("league").innerHTML = "";
       beginDraw("bowl");
       slotsHTML([order], "Order", 0, { cls: "ord", title: "🎱 Draw order (sets the fixtures)" });
@@ -463,10 +587,20 @@
       const top = rows.filter((r) => r.pts === rows[0].pts && r.f - r.a === rows[0].f - rows[0].a && r.f === rows[0].f && r.w === rows[0].w);
       champ = `<div class="champ">🏆 ${top.length > 1 ? "Tied at the top: " + top.map((r) => esc(r.name)).join(" & ") : "Champion: " + esc(rows[0].name)}</div>`;
     }
+    let playoff = "";
+    if (rows.length >= 2 && done > 0) {
+      const ks = [2, 4, 8, 16].filter((k) => k <= rows.length);
+      if (!ks.includes(rows.length) && rows.length > 2) ks.push(rows.length);
+      playoff = `<div class="playoff-bar"><span>Playoff knockout:</span>${ks.map((k) => `<button class="btn ghost sm" data-po="${k}">${k === rows.length ? `All (${k})` : `Top ${k}`}</button>`).join("")}</div>`;
+    }
     $("lgTable").innerHTML = `<div class="lg-head"><h2>🏆 Table</h2><span class="lg-prog">${done}/${all.length} played · W${league.win} D${league.draw} L0</span></div>
       <table class="lg-tbl"><tr><th>#</th><th>Name</th><th>P</th><th>W</th><th>D</th><th>L</th><th>+/−</th><th>Pts</th></tr>${
-        rows.map((r, i) => `<tr class="${i === 0 && done ? "top" : ""}"><td>${i + 1}</td><td><span class="nm">${esc(r.name)}</span></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${sd(r)}</td><td class="pts">${r.pts}</td></tr>`).join("")
-      }</table>${champ}`;
+        rows.map((r, i) => `<tr class="${i === 0 && done ? "top" : ""}"><td>${i + 1}</td><td><span class="nm" title="${esc(r.name)}">${esc(r.name)}</span></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${sd(r)}</td><td class="pts">${r.pts}</td></tr>`).join("")
+      }</table>${champ}${playoff}`;
+    $("lgTable").querySelectorAll("[data-po]").forEach((b) => (b.onclick = () => {
+      const k = +b.dataset.po;
+      createSeededKO(rows.slice(0, k).map((r) => r.name));
+    }));
     league.rounds.forEach((rd, ri) => rd.forEach((m, mi) => {
       if (m.bye) return;
       const hs = document.querySelector(`[data-n="${ri}-${mi}"] .h`), as = document.querySelector(`[data-n="${ri}-${mi}"] .a`);
@@ -480,7 +614,7 @@
     $("league").innerHTML = `<div class="card" id="lgTable"></div>` + league.rounds.map((rd, ri) => `
       <div class="rnd${anim ? " anim" : ""}" style="${anim ? `animation-delay:${Math.min(ri * 0.12, 2.4)}s` : ""}"><h3>Round ${ri + 1}${league.legs === 2 ? (ri < half ? " · 1st leg" : " · 2nd leg") : ""}</h3>${
         rd.map((m, mi) => m.bye ? `<div class="byeln">🛋️ Bye: ${esc(m.bye)}</div>` :
-          `<div class="fx" data-n="${ri}-${mi}"><span class="h">${esc(m.h)}</span><input inputmode="numeric" pattern="[0-9]*" data-k="sh" value="${m.sh}" aria-label="${esc(m.h)} score" /><span class="dash">–</span><input inputmode="numeric" pattern="[0-9]*" data-k="sa" value="${m.sa}" aria-label="${esc(m.a)} score" /><span class="a">${esc(m.a)}</span></div>`).join("")
+          `<div class="fx" data-n="${ri}-${mi}"><span class="h" title="${esc(m.h)}">${esc(m.h)}</span><input inputmode="numeric" pattern="[0-9]*" data-k="sh" value="${m.sh}" aria-label="${esc(m.h)} score" /><span class="dash">–</span><input inputmode="numeric" pattern="[0-9]*" data-k="sa" value="${m.sa}" aria-label="${esc(m.a)} score" /><span class="a" title="${esc(m.a)}">${esc(m.a)}</span><button class="fx-go" data-n="${ri}-${mi}" aria-label="Open match scoreboard" title="Open in Scoreboard / Snooker">📊</button></div>`).join("")
       }</div>`).join("") + `<div class="row"><button id="lgNew" class="btn ghost">New league</button></div>`;
     $("league").querySelectorAll(".fx input").forEach((inp) => {
       inp.oninput = () => {
@@ -489,6 +623,10 @@
         league.rounds[ri][mi][inp.dataset.k] = v; saveLeague(); renderTable();
       };
     });
+    $("league").querySelectorAll(".fx-go").forEach((b) => (b.onclick = () => {
+      const [ri, mi] = b.dataset.n.split("-").map(Number), m = league.rounds[ri][mi];
+      openMatchSheet({ type: "league", a: m.h, b: m.a });
+    }));
     $("lgNew").onclick = () => { if (!confirm("Delete this league and all its scores?")) return; league = null; saveLeague(); renderLeague(); $("go").textContent = "Draw the league"; };
     $("go").textContent = "New league 🔀";
     renderTable();
@@ -517,6 +655,21 @@
     for (let i = 0; i < m; i++) { if (byeM.has(i)) { r1[2 * i] = bs[bi++]; r1[2 * i + 1] = null; } else { r1[2 * i] = rest[ri++]; r1[2 * i + 1] = rest[ri++]; } }
     return { size, r1, win: {} };
   }
+  function seededDraw(list) {
+    const size = 2 ** Math.ceil(Math.log2(Math.max(2, list.length)));
+    let order = [0, 1];
+    while (order.length < size) {
+      const cur = order.length * 2;
+      order = order.flatMap((x) => [x, cur - 1 - x]);
+    }
+    return { size, r1: order.map((idx) => (idx < list.length ? list[idx] : null)), win: {}, sc: {}, entries: list };
+  }
+  function createSeededKO(seededList) {
+    if (seededList.length < 2) return;
+    if (ko && Object.keys(ko.win).length && !confirm("Start a new seeded playoff bracket? Current bracket results will be wiped.")) return;
+    if (mode !== "knockout") setMode("knockout");
+    ko = seededDraw(seededList); saveKO(); renderKO(); ensureAudio(); haptic(); dingS();
+  }
   const winnerOf = (mt) => (mt.w === undefined ? undefined : mt.w === 0 ? mt.a : mt.b);
   function resolve() {
     const R = Math.log2(ko.size), rounds = []; let prev = null;
@@ -527,7 +680,7 @@
         let w;
         if (r === 0 && (a === null || b === null)) w = a === null ? 1 : 0;
         else if (a !== undefined && b !== undefined && ko.win[`${r}-${m}`] !== undefined) w = ko.win[`${r}-${m}`];
-        rd.push({ a, b, w });
+        rd.push({ a, b, w, sc: ko.sc && ko.sc[`${r}-${m}`] });
       }
       rounds.push(rd); prev = rd;
     }
@@ -538,24 +691,32 @@
     const box = $("ko"); if (!ko) { box.innerHTML = ""; return; }
     const R = Math.log2(ko.size), rounds = resolve(), H = (ko.size / 2) * 76, champ = winnerOf(rounds[R - 1][0]);
     const cell = (r, m, side, val, mt) => {
-      let cls = "ko-p", txt;
+      let cls = "ko-p", txt, ttl = "";
       if (val === null) { cls += " bye"; txt = "bye"; }
       else if (val === undefined || opt.blank) { cls += " tbd"; txt = opt.blank && r === 0 ? "" : "—"; }
       else {
-        txt = dot(val) + `<span class="t">${esc(val)}</span>`;
+        ttl = ` title="${esc(val)}"`;
+        const sc = mt.sc && mt.sc[side] !== undefined && mt.sc[side] !== "" ? `<span class="ks">${esc(mt.sc[side])}</span>` : "";
+        txt = dot(val) + `<span class="t">${esc(val)}</span>` + sc;
         if (mt.w !== undefined) cls += mt.a === null || mt.b === null ? (mt.w === side ? " adv" : "") : mt.w === side ? " win" : " lose";
       }
-      return `<div class="${cls}" data-r="${r}" data-m="${m}" data-s="${side}">${txt}</div>`;
+      return `<div class="${cls}"${ttl} data-r="${r}" data-m="${m}" data-s="${side}">${txt}</div>`;
     };
-    const cols = rounds.map((rd, r) => `<div class="ko-col" style="height:${H}px">${rd.map((mt, m) => `<div class="ko-m">${cell(r, m, 0, mt.a, mt)}${cell(r, m, 1, mt.b, mt)}</div>`).join("")}</div>`).join("")
+    const matchAct = (r, m, mt) => (!opt.blank && mt.a && mt.b ? `<button class="ko-act" data-r="${r}" data-m="${m}" aria-label="Match score or scoreboard" title="Enter score / open scoreboard">⋯</button>` : "");
+    const cols = rounds.map((rd, r) => `<div class="ko-col" style="height:${H}px">${rd.map((mt, m) => `<div class="ko-m">${cell(r, m, 0, mt.a, mt)}${cell(r, m, 1, mt.b, mt)}${matchAct(r, m, mt)}</div>`).join("")}</div>`).join("")
       + `<div class="ko-col" style="height:${H}px"><div class="ko-m ko-champ${champ && !opt.blank ? " won" : ""}">${champ && !opt.blank ? "🏆 " + dot(champ) + `<span class="t">${esc(champ)}</span>` : "🏆 Champion"}</div></div>`;
     const heads = rounds.map((_, r) => `<div>${roundName(r, R)}</div>`).join("") + `<div>Champion</div>`;
     box.innerHTML = `<div class="card"><div class="ko"><div class="ko-in2"><div class="ko-heads">${heads}</div><div class="ko-in" id="koIn">${cols}<svg class="ko-svg" id="koSvg"></svg></div></div></div>
-      <p class="ko-hint">Tap a player to send them through; tap again to undo. Swipe sideways for later rounds.</p>
+      <p class="ko-hint">Tap a player to advance them, or tap ⋯ to enter scores / open Scoreboard. Swipe sideways for later rounds.</p>
       <div class="row"><button id="koNew" class="btn ghost">New bracket</button></div>
       ${champ && !opt.blank ? `<div class="champ">🏆 Champion: ${esc(champ)}</div>` : ""}</div>`;
     drawLines();
     box.querySelectorAll(".ko-p").forEach((el) => (el.onclick = () => tapKO(+el.dataset.r, +el.dataset.m, +el.dataset.s)));
+    box.querySelectorAll(".ko-act").forEach((el) => (el.onclick = (e) => {
+      e.stopPropagation();
+      const r = +el.dataset.r, m = +el.dataset.m, mt = rounds[r][m];
+      openMatchSheet({ type: "ko", r, m, a: mt.a, b: mt.b, sc: mt.sc });
+    }));
     $("koNew").onclick = () => { if (!confirm("Delete this bracket and its results?")) return; ko = null; saveKO(); renderKO(); $("go").textContent = "Draw the bracket"; };
     $("go").textContent = "New draw 🔀";
   }
@@ -580,15 +741,16 @@
     if (mt.a === undefined || mt.b === undefined || mt.a === null || mt.b === null) return;
     const key = `${r}-${m}`;
     if (ko.win[key] === side) delete ko.win[key]; else ko.win[key] = side;
-    for (let rr = r + 1, mm = m >> 1, R = Math.log2(ko.size); rr < R; rr++, mm >>= 1) delete ko.win[`${rr}-${mm}`]; // later results depended on this one
+    for (let rr = r + 1, mm = m >> 1, R = Math.log2(ko.size); rr < R; rr++, mm >>= 1) { delete ko.win[`${rr}-${mm}`]; if (ko.sc) delete ko.sc[`${rr}-${mm}`]; } // later results depended on this one
     saveKO(); haptic(); renderKO();
     const R = Math.log2(ko.size); if (r === R - 1 && ko.win[key] !== undefined) { ensureAudio(); dingS(); }
   }
-  async function createKO() {
-    const list = names(); $("err").textContent = "";
+  async function createKO(customList) {
+    const list = Array.isArray(customList) ? customList : names(); $("err").textContent = "";
     if (list.length < 2) return fail("Add at least 2 names for a knockout.");
     if (ko && Object.keys(ko.win).length && !confirm("Start a new bracket? The current results will be wiped.")) return;
-    ko = koDraw(list); saveKO();
+    if (mode !== "knockout") setMode("knockout");
+    ko = koDraw(list); ko.entries = list; saveKO();
     if (speed === "instant") { renderKO(); return; }
     beginDraw("mini"); $("stCap").textContent = "Shuffling the bracket…";
     renderKO({ blank: true });
@@ -615,20 +777,82 @@
     const R = Math.log2(ko.size), rounds = resolve(), f = (x) => (x === undefined ? "TBD" : x), lines = ["🏆 Knockout"];
     rounds.forEach((rd, r) => {
       lines.push("", roundName(r, R));
-      rd.forEach((mt) => lines.push(mt.a === null || mt.b === null ? `${f(mt.a === null ? mt.b : mt.a)} — bye` : `${f(mt.a)} vs ${f(mt.b)}${mt.w !== undefined ? " → " + winnerOf(mt) : ""}`));
+      rd.forEach((mt) => {
+        if (mt.a === null || mt.b === null) lines.push(`${f(mt.a === null ? mt.b : mt.a)} — bye`);
+        else {
+          const sc = mt.sc && (mt.sc[0] !== "" || mt.sc[1] !== "") ? ` (${mt.sc[0] || 0}–${mt.sc[1] || 0})` : "";
+          lines.push(`${f(mt.a)} vs ${f(mt.b)}${sc}${mt.w !== undefined ? " → " + winnerOf(mt) : ""}`);
+        }
+      });
     });
     const c = winnerOf(rounds[R - 1][0]); if (c) lines.push("", `Champion: ${c}`);
     return lines.join("\n");
   }
 
+  // ---- match modal (scores + Scoreboard / Snooker handoff) ----
+  let activeMatch = null;
+  function openMatchSheet(info) {
+    activeMatch = info;
+    $("msTitle").textContent = `${info.a} vs ${info.b}`;
+    const isKO = info.type === "ko";
+    $("msScores").hidden = !isKO;
+    $("msSave").hidden = !isKO;
+    if (isKO) {
+      $("msNameA").textContent = info.a;
+      $("msNameB").textContent = info.b;
+      $("msScA").value = info.sc && info.sc[0] !== undefined ? info.sc[0] : "";
+      $("msScB").value = info.sc && info.sc[1] !== undefined ? info.sc[1] : "";
+    }
+    $("matchSheet").classList.add("show");
+  }
+  function closeMatchSheet() { $("matchSheet").classList.remove("show"); activeMatch = null; }
+  $("msClose").onclick = closeMatchSheet;
+  $("matchSheet").onclick = (e) => { if (e.target === $("matchSheet")) closeMatchSheet(); };
+  $("msSave").onclick = () => {
+    if (!activeMatch || activeMatch.type !== "ko") return;
+    const { r, m } = activeMatch, key = `${r}-${m}`;
+    const a = $("msScA").value.replace(/\D/g, "").slice(0, 4), b = $("msScB").value.replace(/\D/g, "").slice(0, 4);
+    ko.sc = ko.sc || {};
+    if (a === "" && b === "") delete ko.sc[key];
+    else {
+      ko.sc[key] = [a, b];
+      if (a !== "" && b !== "" && +a !== +b) {
+        ko.win[key] = +a > +b ? 0 : 1;
+        for (let rr = r + 1, mm = m >> 1, R = Math.log2(ko.size); rr < R; rr++, mm >>= 1) { delete ko.win[`${rr}-${mm}`]; delete ko.sc[`${rr}-${mm}`]; }
+      }
+    }
+    saveKO(); haptic(); closeMatchSheet(); renderKO();
+  };
+  const launchScore = (page) => {
+    if (!activeMatch) return;
+    const q = new URLSearchParams({ p1: activeMatch.a, p2: activeMatch.b }).toString();
+    location.href = `${page}#${q}`;
+  };
+  $("msBoard").onclick = () => launchScore("scoreboard.html");
+  $("msSnooker").onclick = () => launchScore("snooker.html");
+
   // ---- modes, buttons, persistence ----
+  function renderRoster() {
+    const all = rawNames(), wrap = $("rosterWrap"), pills = $("pills");
+    if (!all.length) { wrap.hidden = true; pills.innerHTML = ""; return; }
+    wrap.hidden = false;
+    pills.innerHTML = all.map((n) => {
+      const off = offSet.has(n.toLowerCase());
+      return `<button type="button" class="pill${off ? " off" : ""}" data-nm="${esc(n)}">${off ? "✕" : "✓"} ${esc(n)}</button>`;
+    }).join("");
+    pills.querySelectorAll(".pill").forEach((b) => (b.onclick = () => {
+      const k = b.dataset.nm.toLowerCase();
+      if (offSet.has(k)) offSet.delete(k); else offSet.add(k);
+      saveOff(); haptic(); updateCount();
+    }));
+  }
   const goLabel = () => (mode === "league" ? (league ? "New league 🔀" : "Draw the league") : mode === "knockout" ? (ko ? "New draw 🔀" : "Draw the bracket") : "Draw!");
   function setMode(m) {
     mode = m;
     [["mPairs", "pairs"], ["mTeams", "teams"], ["mLeague", "league"], ["mKO", "knockout"]].forEach(([id, k]) => $(id).classList.toggle("on", m === k));
     $("teamOpt").style.display = m === "teams" ? "inline" : "none"; $("leagueOpt").style.display = m === "league" ? "flex" : "none";
     $("resetBye").style.display = m === "league" ? "none" : "";
-    $("out").innerHTML = ""; $("note").textContent = ""; $("err").textContent = ""; last = [];
+    $("out").innerHTML = ""; $("note").textContent = ""; $("err").textContent = ""; $("nextAct").hidden = true; last = [];
     $("league").style.display = m === "league" ? "" : "none"; $("ko").style.display = m === "knockout" ? "" : "none";
     if (m === "league") renderLeague();
     if (m === "knockout") renderKO();
@@ -636,7 +860,12 @@
     LS.set("mm-mode", m);
   }
   function setSpeed(s) { speed = T[s] || s === "instant" ? s : "dramatic"; document.querySelectorAll("#speedSeg button").forEach((b) => b.classList.toggle("on", b.dataset.sp === speed)); LS.set("mm-speed", speed); }
-  function updateCount() { const n = names().length; $("count").textContent = n ? `(${n})` : ""; LS.set("mm-names", $("names").value); }
+  function updateCount() {
+    const all = rawNames(), on = names();
+    $("count").textContent = all.length ? (on.length === all.length ? `(${all.length})` : `(${on.length}/${all.length})`) : "";
+    LS.set("mm-names", $("names").value);
+    renderRoster();
+  }
 
   $("mPairs").onclick = () => setMode("pairs");
   $("mTeams").onclick = () => setMode("teams");
@@ -650,8 +879,13 @@
     if (mode === "league") createLeague(); else if (mode === "knockout") createKO(); else match();
   };
   $("names").oninput = updateCount;
-  $("clear").onclick = () => { $("names").value = ""; updateCount(); if (mode !== "league" && mode !== "knockout") setMode(mode); };
-  $("resetBye").onclick = () => { saveByes({}); LS.set("mm-kobyes", "{}"); $("toast").textContent = "Bye history reset"; $("toast").style.opacity = 1; setTimeout(() => { $("toast").style.opacity = 0; $("toast").textContent = "Copied!"; }, 1200); };
+  $("allIn").onclick = () => { offSet.clear(); saveOff(); haptic(); updateCount(); };
+  $("allOut").onclick = () => { rawNames().forEach((n) => offSet.add(n.toLowerCase())); saveOff(); haptic(); updateCount(); };
+  $("teamExtra").onchange = () => LS.set("mm-team-extra", $("teamExtra").value);
+  $("clear").onclick = () => { $("names").value = ""; offSet.clear(); saveOff(); updateCount(); $("nextAct").hidden = true; if (mode !== "league" && mode !== "knockout") setMode(mode); };
+  $("toLeague").onclick = () => { if (D) return; const list = entryNames(); if (list.length < 2) return; ensureAudio(); haptic(); createLeague(list); };
+  $("toKO").onclick = () => { if (D) return; const list = entryNames(); if (list.length < 2) return; ensureAudio(); haptic(); createKO(list); };
+  $("resetBye").onclick = () => { saveByes({}); LS.set("mm-kobyes", "{}"); savePairHist({}); $("toast").textContent = "History reset"; $("toast").style.opacity = 1; setTimeout(() => { $("toast").style.opacity = 0; $("toast").textContent = "Copied!"; }, 1200); };
   $("copy").onclick = async () => {
     let txt;
     if (mode === "league") { if (!league) { $("err").textContent = "Draw a league first, then copy."; return; } txt = leagueText(); }
@@ -663,12 +897,30 @@
   window.addEventListener("resize", () => { if (mode === "knockout" && ko && !D) drawLines(); });
 
   $("names").value = LS.get("mm-names", "");
+  $("teamExtra").value = LS.get("mm-team-extra", "bye");
   updateCount();
   league = loadLeague(); ko = loadKO();
   if (league) { $("legs").value = String(league.legs); $("pWin").value = league.win; $("pDraw").value = league.draw; }
   $("snd").textContent = soundOn ? "🔊" : "🔇";
   setSpeed(speed);
   setMode(LS.get("mm-mode", "pairs"));
+
+  // import balanced teams from Group builder if present in URL hash
+  try {
+    const hp = new URLSearchParams(location.hash.replace(/^#/, ""));
+    const impMode = hp.get("import");
+    if (impMode === "league" || impMode === "knockout") {
+      const raw = LS.get("mm-import", "");
+      LS.set("mm-import", "");
+      history.replaceState(null, "", location.pathname + location.search);
+      const data = raw ? JSON.parse(raw) : null;
+      if (data && Array.isArray(data.entries) && data.entries.length >= 2) {
+        if (impMode === "league") createLeague(data.entries);
+        else createKO(data.entries);
+      }
+    }
+  } catch (e) {}
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(() => {});
 </script>
 <script>
   // no zoom: block pinch + double-tap zoom (iOS ignores user-scalable=no on its own)

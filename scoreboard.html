@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Scoreboard" />
 <meta name="theme-color" content="#5c2617" />
 <link rel="apple-touch-icon" href="icon-scoreboard.png" />
+<link rel="manifest" href="manifest.webmanifest" />
 <title>Score Board</title>
 <style>
   html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
@@ -59,17 +60,28 @@
     --panel: linear-gradient(180deg, #3b1764, #26104a); --panelBorder: #120526;
     --digit: #ffe9a6; --digitShadow: 0 3px 0 #120526, 0 0 22px rgba(255,215,120,.35); --lead: #e8cff8; }
 
-  body { margin: 0; min-height: 100vh; font-family: var(--font); color: var(--ink); background: var(--bg); background-attachment: fixed; transition: background .4s; }
-  .board { max-width: 640px; margin: 0 auto; padding: 16px 12px 30px; }
-  .player { background: var(--panel); border: 3px solid var(--panelBorder); border-radius: 14px; padding: 14px 14px 18px; margin-bottom: 14px;
-            box-shadow: inset 0 2px 0 rgba(255,255,255,.08), 0 6px 16px rgba(0,0,0,.35); }
-  .top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .name { flex: 1; background: var(--plate); border: 2px solid var(--plateBorder); border-radius: 6px; padding: 8px 10px;
-          font: 700 18px var(--font); color: var(--ink); text-align: center; outline: none; min-width: 0; }
-  .frames { display: flex; align-items: center; gap: 4px; background: var(--plate); border: 2px solid var(--plateBorder); border-radius: 6px; padding: 4px 6px; font-weight: 700; color: var(--ink); }
-  .frames span { min-width: 26px; text-align: center; font-size: 20px; }
-  .frames small { font-size: 11px; letter-spacing: .05em; margin-right: 2px; }
-  .mini { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--plateBorder); background: var(--mini); font: 700 18px var(--font); color: var(--ink); padding: 0; line-height: 1; }
+  body { margin: 0; min-height: 100vh; font-family: var(--font); color: var(--ink); background: var(--bg); background-attachment: fixed; transition: background .4s; -webkit-font-smoothing: antialiased; }
+  .board { max-width: 640px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom)); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding: 0 2px; }
+  .back { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 999px; font: 700 13px -apple-system, sans-serif; color: var(--lead); background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.16); text-decoration: none; transition: transform .12s; }
+  [data-theme="daylight"] .back { background: rgba(0,0,0,.06); border-color: rgba(0,0,0,.12); }
+  .back:active { transform: scale(.96); }
+  .topbar small { color: var(--lead); opacity: .75; font: 700 11px -apple-system, sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+  .topright { display: flex; align-items: center; gap: 8px; }
+  .wake { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; font: 700 12px -apple-system, sans-serif; color: var(--lead); background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.16); opacity: .65; cursor: pointer; transition: opacity .15s, transform .12s, border-color .15s; }
+  [data-theme="daylight"] .wake { background: rgba(0,0,0,.06); border-color: rgba(0,0,0,.12); }
+  .wake:active { transform: scale(.95); }
+  .wake.on { opacity: 1; border-color: var(--lead); }
+  .player { background: var(--panel); border: 3px solid var(--panelBorder); border-radius: 18px; padding: 14px 14px 16px; margin-bottom: 10px;
+            box-shadow: inset 0 2px 0 rgba(255,255,255,.1), 0 10px 24px rgba(0,0,0,.35); }
+  .top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .name { flex: 1; background: var(--plate); border: 2px solid var(--plateBorder); border-radius: 10px; padding: 8px 12px;
+          font: 700 18px var(--font); color: var(--ink); text-align: center; outline: none; min-width: 0; box-shadow: inset 0 1px 2px rgba(0,0,0,.15); }
+  .frames { display: flex; align-items: center; gap: 4px; background: var(--plate); border: 2px solid var(--plateBorder); border-radius: 10px; padding: 4px 7px; font-weight: 700; color: var(--ink); box-shadow: inset 0 1px 2px rgba(0,0,0,.12); }
+  .frames span { min-width: 24px; text-align: center; font-size: 19px; font-variant-numeric: tabular-nums; }
+  .frames small { font-size: 10px; letter-spacing: .06em; margin-right: 2px; opacity: .78; }
+  .mini { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--plateBorder); background: var(--mini); font: 700 18px var(--font); color: var(--ink); padding: 0; line-height: 1; cursor: pointer; transition: transform .1s; }
+  .mini:active { transform: scale(.9); }
   .row { display: flex; align-items: center; gap: 6px; }
   .big { flex: 1; min-width: 0; display: flex; justify-content: center; font: 700 clamp(44px, 14.5vw, 76px)/1 var(--digitfont); color: var(--digit); text-shadow: var(--digitShadow); font-variant-numeric: tabular-nums; }
   /* odometer wheels: each digit is a drum of 0-9 twice, rolled with translateY */
@@ -94,32 +106,53 @@
   input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 38px; margin-top: -16px; border: 2px solid var(--trackBorder); border-radius: 5px 5px 50% 50% / 5px 5px 60% 60%;
         background: var(--thumb); box-shadow: 0 3px 6px rgba(0,0,0,.5); }
   input[type=range]::-moz-range-thumb { width: 30px; height: 34px; border: 2px solid var(--trackBorder); border-radius: 5px 5px 50% 50%; background: var(--thumb); }
-  .scale { display: flex; justify-content: space-between; background: var(--plate); border: 2px solid var(--plateBorder); border-radius: 4px; padding: 3px 8px; font-size: 13px; font-weight: 700; color: var(--ink); }
-  .lead { text-align: center; color: var(--lead); font-size: 15px; margin: 2px 0 12px; min-height: 18px; }
-  .foot { display: flex; gap: 10px; }
-  .foot button { flex: 1; border: 2px solid var(--plateBorder); border-radius: 10px; padding: 12px; font: 700 16px var(--font); color: var(--ink); background: var(--plate); }
+  .scale { display: flex; justify-content: space-between; background: var(--plate); border: 2px solid var(--plateBorder); border-radius: 6px; padding: 3px 8px; font-size: 12px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .lead-wrap { text-align: center; margin: 2px 0 10px; min-height: 28px; display: flex; align-items: center; justify-content: center; }
+  .lead { display: inline-block; padding: 4px 14px; border-radius: 999px; color: var(--lead); background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.12); font: 700 13px -apple-system, sans-serif; letter-spacing: .02em; }
+  [data-theme="daylight"] .lead { background: rgba(0,0,0,.06); border-color: rgba(0,0,0,.1); }
+  .foot { display: flex; gap: 10px; margin-top: 6px; }
+  .foot button { flex: 1; border: 2px solid var(--plateBorder); border-radius: 12px; padding: 12px; font: 700 15px var(--font); color: var(--ink); background: var(--plate); cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.2); transition: transform .12s; }
+  .foot button:active { transform: scale(.97); }
   [data-theme="led"] .foot button { font-size: 14px; letter-spacing: -.02em; }
-  .themes { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; color: var(--lead); font-size: 13px; letter-spacing: .08em; }
-  .sw { width: 34px; height: 34px; border-radius: 50%; padding: 0; border: 2px solid rgba(255,255,255,.35); box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .customize { margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.12); display: flex; flex-direction: column; gap: 10px; }
+  [data-theme="daylight"] .customize { background: rgba(255,255,255,.75); border-color: #d3d9e0; }
+  .themes { display: flex; align-items: center; justify-content: center; gap: 11px; color: var(--lead); font: 700 11px -apple-system, sans-serif; letter-spacing: .1em; flex-wrap: wrap; }
+  .sw { width: 30px; height: 30px; border-radius: 50%; padding: 0; border: 2px solid rgba(255,255,255,.4); box-shadow: 0 2px 6px rgba(0,0,0,.4); cursor: pointer; transition: transform .12s; }
+  .sw:active { transform: scale(.9); }
   .sw.on { outline: 3px solid var(--lead); outline-offset: 2px; }
+  .opts { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--lead); font: 700 11px -apple-system, sans-serif; letter-spacing: .08em; flex-wrap: wrap; }
+  .opt-b { border: 1px solid var(--plateBorder); border-radius: 999px; padding: 5px 10px; font: 700 12px -apple-system, sans-serif; color: var(--ink); background: var(--plate); opacity: .72; cursor: pointer; transition: transform .1s, opacity .15s; }
+  .opt-b:active { transform: scale(.94); }
+  .opt-b.on { opacity: 1; outline: 2px solid var(--lead); outline-offset: 1px; }
 </style>
 </head>
 <body>
 <div class="board">
+  <div class="topbar"><a class="back" href="./">← Tools</a><div class="topright"><small>Scoreboard</small><button id="wakeBtn" class="wake" aria-label="Keep screen awake" title="Keep screen awake">☀️ Awake</button></div></div>
   <div class="player" id="pl0"></div>
-  <div class="lead" id="lead"></div>
+  <div class="lead-wrap"><div class="lead" id="lead"></div></div>
   <div class="player" id="pl1"></div>
   <div class="foot"><button id="resetScores">New frame (scores to 0)</button><button id="resetAll">Reset all</button></div>
-  <div class="themes" id="themes"><span>THEME</span></div>
+  <div class="customize">
+    <div class="themes" id="themes"><span>THEME</span></div>
+    <div class="opts" id="maxOpts"><span>MAX</span></div>
+    <div class="opts" id="stepOpts"><span>STEP</span></div>
+  </div>
 </div>
 <script>
-  const MAX = 160;
+  let MAX = 160;
   let S;
   try { S = JSON.parse(localStorage.getItem("board")) || null; } catch (e) { S = null; }
-  if (!S) S = { names: ["Player 1", "Player 2"], score: [0, 0], frames: [0, 0] };
+  if (!S) S = { names: ["Player 1", "Player 2"], score: [0, 0], frames: [0, 0], max: 160, step: 3 };
+  if (!S.max || S.max < 1 || S.max > 999) S.max = 160;
+  if (![2, 3, 5, 10].includes(S.step)) S.step = 3;
+  MAX = S.max;
   const save = () => { try { localStorage.setItem("board", JSON.stringify(S)); } catch (e) {} };
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  function scaleHTML(m) {
+    return [...Array(9)].map((_, k) => `<span>${Math.round((m * k) / 8)}</span>`).join("");
+  }
   function build(i) {
     document.getElementById("pl" + i).innerHTML = `
       <div class="top">
@@ -128,13 +161,13 @@
       </div>
       <div class="row">
         <button class="pm" data-p="${i}" data-d="-1">−1</button>
-        <button class="p3" data-p="${i}" data-d="-3">−3</button>
+        <button class="p3" data-p="${i}" data-d="${-S.step}">−${S.step}</button>
         <div class="big" id="s${i}">${[0,1,2].map(() => `<span class="dg"><span class="strip">${[...Array(20)].map((_, k) => `<span>${k % 10}</span>`).join("")}</span></span>`).join("")}</div>
-        <button class="p3" data-p="${i}" data-d="3">+3</button>
+        <button class="p3" data-p="${i}" data-d="${S.step}">+${S.step}</button>
         <button class="pm" data-p="${i}" data-d="1">+1</button>
       </div>
       <div class="rail"><input type="range" id="r${i}" min="0" max="${MAX}" value="${S.score[i]}" />
-        <div class="scale"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span><span>120</span><span>140</span><span>160</span></div></div>`;
+        <div class="scale" id="sc${i}">${scaleHTML(MAX)}</div></div>`;
     document.getElementById("n" + i).oninput = (e) => { S.names[i] = e.target.value; save(); };
     document.getElementById("r" + i).oninput = (e) => { S.score[i] = +e.target.value; render("slide"); };
   }
@@ -191,8 +224,63 @@
   }
   document.getElementById("themes").insertAdjacentHTML("beforeend", Object.entries(THEMES).map(([k, v]) => `<button class="sw" data-t="${k}" aria-label="${v[0]}" title="${v[0]}" style="background:${v[1]}"></button>`).join(""));
   document.getElementById("themes").addEventListener("click", (e) => { const b = e.target.closest(".sw"); if (b) setTheme(b.dataset.t); });
-  setTheme((location.hash.match(/theme=(\w+)/) || [])[1] || S.theme);
-  build(0); build(1);
+  const hp = new URLSearchParams(location.hash.replace(/^#/, ""));
+  if (hp.has("p1") || hp.has("p2")) {
+    S.names = [hp.get("p1") || "Player 1", hp.get("p2") || "Player 2"];
+    S.score = [0, 0]; S.frames = [0, 0];
+    if (hp.has("max")) { const m = parseInt(hp.get("max"), 10); if (m >= 1 && m <= 999) { S.max = m; MAX = m; } }
+    save();
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  }
+  setTheme(hp.get("theme") || S.theme);
+
+  const MAX_PRESETS = [11, 21, 40, 100, 160];
+  function applyMax(m) {
+    m = Math.max(1, Math.min(999, Math.round(m)));
+    MAX = S.max = m;
+    S.score = S.score.map((v) => Math.min(MAX, v));
+    for (const i of [0, 1]) {
+      const r = document.getElementById("r" + i);
+      if (r) { r.max = MAX; document.getElementById("sc" + i).innerHTML = scaleHTML(MAX); }
+    }
+    renderOpts();
+    render("reset");
+  }
+  function applyStep(st) {
+    S.step = st;
+    for (const i of [0, 1]) {
+      const btns = document.querySelectorAll(`#pl${i} .p3`);
+      if (btns.length === 2) {
+        btns[0].dataset.d = String(-st); btns[0].textContent = `−${st}`;
+        btns[1].dataset.d = String(st); btns[1].textContent = `+${st}`;
+      }
+    }
+    renderOpts();
+    save();
+  }
+  function renderOpts() {
+    const isPreset = MAX_PRESETS.includes(MAX);
+    document.getElementById("maxOpts").innerHTML = `<span>MAX</span>` +
+      MAX_PRESETS.map((m) => `<button class="opt-b${MAX === m ? " on" : ""}" data-max="${m}">${m}</button>`).join("") +
+      `<button class="opt-b${!isPreset ? " on" : ""}" data-max="custom">${!isPreset ? MAX : "Custom"}</button>`;
+    document.getElementById("stepOpts").innerHTML = `<span>STEP</span>` +
+      [2, 3, 5, 10].map((st) => `<button class="opt-b${S.step === st ? " on" : ""}" data-step="${st}">±${st}</button>`).join("");
+  }
+  document.getElementById("maxOpts").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-max]"); if (!b) return;
+    haptic();
+    if (b.dataset.max === "custom") {
+      const val = prompt("Max score (1–999):", String(MAX));
+      const n = parseInt(val, 10);
+      if (n >= 1 && n <= 999) applyMax(n);
+    } else applyMax(+b.dataset.max);
+  });
+  document.getElementById("stepOpts").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-step]"); if (!b) return;
+    haptic(); applyStep(+b.dataset.step);
+  });
+
+  build(0); build(1); renderOpts();
   document.body.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     haptic();
@@ -202,6 +290,44 @@
   document.getElementById("resetScores").onclick = () => { if (confirm("Set both scores to 0?")) { S.score = [0, 0]; render("reset"); } };
   document.getElementById("resetAll").onclick = () => { if (confirm("Reset scores and frames?")) { S.score = [0, 0]; S.frames = [0, 0]; render("reset"); } };
   render();
+  // ---- screen wake lock ----
+  const wakeBtn = document.getElementById("wakeBtn");
+  let wakeOn = true, wakeSentinel = null;
+  try { wakeOn = localStorage.getItem("board-wake") !== "0"; } catch (e) {}
+  function renderWake() {
+    if (!wakeBtn) return;
+    if (!("wakeLock" in navigator)) { wakeBtn.hidden = true; return; }
+    wakeBtn.hidden = false;
+    wakeBtn.classList.toggle("on", wakeOn);
+    wakeBtn.textContent = wakeOn ? "☀️ Awake" : "🌙 Sleep";
+    wakeBtn.setAttribute("aria-pressed", String(wakeOn));
+  }
+  async function syncWake() {
+    if (!("wakeLock" in navigator)) return;
+    if (!wakeOn) {
+      if (wakeSentinel) { try { await wakeSentinel.release(); } catch (e) {} wakeSentinel = null; }
+      return renderWake();
+    }
+    if (wakeSentinel || document.visibilityState === "hidden") return renderWake();
+    try {
+      wakeSentinel = await navigator.wakeLock.request("screen");
+      wakeSentinel.addEventListener("release", () => { wakeSentinel = null; renderWake(); });
+    } catch (e) {}
+    renderWake();
+  }
+  if (wakeBtn) {
+    wakeBtn.onclick = () => {
+      wakeOn = !wakeOn;
+      try { localStorage.setItem("board-wake", wakeOn ? "1" : "0"); } catch (e) {}
+      haptic();
+      syncWake();
+    };
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && wakeOn) syncWake(); });
+  document.addEventListener("pointerdown", () => { if (wakeOn && !wakeSentinel) syncWake(); }, { passive: true });
+  renderWake();
+  syncWake();
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(() => {});
 </script>
 <script>
   // no zoom: block pinch + double-tap zoom (iOS ignores user-scalable=no on its own)

@@ -8,30 +8,36 @@
 <meta name="apple-mobile-web-app-title" content="Groups" />
 <meta name="theme-color" content="#0f172a" />
 <link rel="apple-touch-icon" href="icon-groups.png" />
+<link rel="manifest" href="manifest.webmanifest" />
 <title>Group builder</title>
 <style>
   html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
   *, *::before, *::after { touch-action: manipulation; box-sizing: border-box; }
   button { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer; font-family: inherit; }
   :root { --bg: #0f172a; --card: #1e293b; --ink: #f1f5f9; --muted: #94a3b8; --acc: #8b5cf6; --acc2: #22c55e; --line: #334155; --deep: #0b1220; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
-  h1 { margin: 6px 0 4px; font-size: 28px; }
-  .sub { color: var(--muted); margin: 0 0 18px; font-size: 15px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-  .lbl { display: block; font-weight: 700; margin-bottom: 8px; }
-  textarea { width: 100%; min-height: 76px; resize: vertical; border-radius: 12px; border: 1px solid var(--line); background: var(--deep); color: var(--ink); padding: 12px; font-size: 16px; line-height: 1.4; font-family: inherit; }
-  .hint { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: radial-gradient(ellipse at 20% 0%, #1e293b 0%, var(--bg) 55%, #090d16 100%); background-attachment: fixed; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 16px calc(52px + env(safe-area-inset-bottom)); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .back { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--muted); background: rgba(11,18,32,.65); border: 1px solid var(--line); text-decoration: none; transition: transform .12s; }
+  .back:active { transform: scale(.96); }
+  h1 { margin: 2px 0 4px; font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+  .sub { color: var(--muted); margin: 0 0 16px; font-size: 14px; line-height: 1.4; }
+  .card { background: linear-gradient(180deg, rgba(34,47,68,.88), var(--card)); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 10px 26px rgba(0,0,0,.28); }
+  .lbl { display: block; font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+  textarea { width: 100%; min-height: 76px; resize: vertical; border-radius: 12px; border: 1px solid var(--line); background: var(--deep); color: var(--ink); padding: 11px 12px; font-size: 16px; line-height: 1.4; font-family: inherit; outline: none; transition: border-color .18s; }
+  textarea:focus, select:focus { border-color: var(--acc); }
+  .hint { color: var(--muted); font-size: 12.5px; margin-top: 8px; line-height: 1.4; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .btn { border: 0; border-radius: 12px; padding: 12px 18px; font-size: 16px; font-weight: 700; min-height: 44px; }
-  .btn.sm { padding: 8px 12px; font-size: 15px; min-height: 40px; }
-  .go { background: var(--acc); color: #fff; flex: 1; min-width: 160px; }
+  .btn { border: 0; border-radius: 13px; padding: 12px 16px; font-size: 15px; font-weight: 700; min-height: 44px; transition: transform .12s; }
+  .btn:active { transform: scale(.97); }
+  .btn.sm { padding: 8px 12px; font-size: 14px; min-height: 38px; }
+  .go { background: linear-gradient(180deg, #a78bfa, var(--acc)); color: #fff; flex: 1; min-width: 160px; box-shadow: 0 6px 16px rgba(139,92,246,.28); }
   .ghost { background: var(--deep); color: var(--ink); border: 1px solid var(--line); }
   .count { color: var(--acc2); font-weight: 700; }
   .err { color: #fca5a5; font-size: 14px; margin-top: 8px; min-height: 18px; }
-  .seg { display: inline-flex; background: var(--deep); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
-  .seg button { border: 0; background: transparent; color: var(--muted); padding: 9px 12px; border-radius: 9px; font-size: 14px; font-weight: 600; min-height: 38px; }
-  .seg button.on { background: var(--acc); color: #fff; }
+  .seg { display: inline-flex; background: var(--deep); border: 1px solid var(--line); border-radius: 13px; padding: 4px; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 8px 11px; border-radius: 9px; font-size: 13.5px; font-weight: 600; min-height: 36px; transition: background .15s, color .15s; }
+  .seg button.on { background: var(--acc); color: #fff; box-shadow: 0 2px 8px rgba(139,92,246,.32); }
 
   /* roster */
   .tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 14px 0 8px; flex-wrap: wrap; }
@@ -44,7 +50,8 @@
   .nm { flex: 1; min-width: 0; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .nm small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
   .step { display: flex; align-items: center; gap: 4px; flex: none; }
-  .rb { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 20px; font-weight: 700; padding: 0; line-height: 1; }
+  .rb { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 20px; font-weight: 700; padding: 0; line-height: 1; transition: transform .1s; }
+  .rb:active, .chk:active { transform: scale(.91); }
   .rv { width: 30px; text-align: center; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; color: #c4b5fd; }
   .del { width: 34px; height: 34px; border: 0; background: transparent; color: var(--muted); font-size: 20px; padding: 0; flex: none; }
   .empty { color: var(--muted); font-size: 14px; padding: 8px 2px; }
@@ -100,7 +107,15 @@
   .stale { color: #fbbf24; font-size: 14px; margin: 0 0 10px; }
   @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
   .acts { margin-top: 12px; }
-  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: #fff; color: #111; font-weight: 700; padding: 10px 16px; border-radius: 999px; opacity: 0; transition: .25s; pointer-events: none; z-index: 50; }
+  .rules { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .rules-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+  .rules select { background: var(--deep); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; min-height: 38px; flex: 1; min-width: 90px; }
+  .rlist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .rchip { display: inline-flex; align-items: center; gap: 6px; background: var(--deep); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+  .rchip button { background: none; border: 0; color: var(--muted); font-size: 16px; padding: 0 2px; line-height: 1; }
+  .handoff { margin-top: 10px; padding: 12px; border-radius: 14px; background: rgba(139,92,246,.09); border: 1px solid rgba(139,92,246,.28); }
+  .handoff-lbl { display: block; color: #ddd6fe; font-size: 12.5px; font-weight: 700; margin-bottom: 8px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: #fff; color: #111; font-weight: 700; padding: 10px 16px; border-radius: 999px; opacity: 0; transition: .25s; pointer-events: none; z-index: 50; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
   .toast.on { opacity: 1; transform: translateX(-50%); }
   .foot { color: var(--muted); font-size: 13px; text-align: center; margin-top: 18px; }
   .foot a { color: var(--muted); }
@@ -109,8 +124,9 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="topbar"><a class="back" href="./">← Tools</a></div>
   <h1>Group builder</h1>
-  <p class="sub">Rate everyone, choose how many groups, and get groups with equal total skill.</p>
+  <p class="sub">Rate everyone, choose how many groups, and get balanced teams.</p>
 
   <div class="card lockable">
     <label class="lbl" for="add">Add players</label>
@@ -143,6 +159,16 @@
       </div>
     </div>
     <div class="plan" id="plan"></div>
+    <div class="rules" id="rulesBox" hidden>
+      <span style="font-size:14px;color:var(--muted)">Rules (optional)</span>
+      <div class="rules-row">
+        <select id="ruleA" aria-label="First player"></select>
+        <select id="ruleType" aria-label="Rule type" style="flex:0 0 auto"><option value="same">Together</option><option value="apart">Apart</option></select>
+        <select id="ruleB" aria-label="Second player"></select>
+        <button class="btn ghost sm" id="addRuleBtn" type="button">+ Rule</button>
+      </div>
+      <div class="rlist" id="ruleList"></div>
+    </div>
     <div class="row" style="justify-content:space-between;margin-top:12px">
       <span style="font-size:14px;color:var(--muted)">Animation</span>
       <div class="row" style="gap:6px"><div class="seg" id="spdSeg"><button data-s="dramatic">Dramatic</button><button data-s="quick">Quick</button><button data-s="instant">Instant</button></div><button class="btn ghost sm" id="sndBtn" aria-label="Sound" style="width:44px;padding:0">🔊</button></div>
@@ -163,10 +189,17 @@
       <button class="btn go" id="reBtn">Rebuild (new mix)</button>
       <button class="btn ghost" id="copyBtn">Copy</button>
     </div>
+    <div class="handoff lockable">
+      <span class="handoff-lbl">Play these balanced groups in a tournament:</span>
+      <div class="row">
+        <button class="btn ghost" id="toLeagueBtn" style="flex:1">🏆 Play League</button>
+        <button class="btn ghost" id="toKOBtn" style="flex:1">⚡ Play Knockout</button>
+      </div>
+    </div>
     <div class="hint">Rebuild picks another split that's just as balanced, if one exists. Copy leaves out ratings while they're hidden.</div>
   </div>
 
-  <div class="foot lockable"><a href="./">← Pocket tools</a> · <button id="byeReset">Reset sit-out history</button></div>
+  <div class="foot lockable"><button id="byeReset">Reset sit-out history</button><span id="syncWrap" hidden> · <button id="syncBtn">🏆 +1 Matchmaker winners</button></span></div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -177,8 +210,9 @@
   const COLORS = [["Red", "#ef4444"], ["Blue", "#3b82f6"], ["Green", "#22c55e"], ["Yellow", "#eab308"], ["Purple", "#a855f7"], ["Orange", "#f97316"], ["Pink", "#ec4899"], ["Teal", "#14b8a6"], ["White", "#e2e8f0"], ["Brown", "#a16207"], ["Grey", "#64748b"], ["Lime", "#84cc16"]];
   const MAXK = COLORS.length;
 
-  let S = { people: [], k: 2, extra: "bye", hideR: false, last: null, speed: "dramatic", sound: true };
+  let S = { people: [], k: 2, extra: "bye", hideR: false, last: null, speed: "dramatic", sound: true, rules: [] };
   try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+  if (!Array.isArray(S.rules)) S.rules = [];
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
   // ---- randomness (crypto) ----
@@ -228,9 +262,37 @@
     const pl = playing();
     $("cnt").textContent = pl.length;
     $("cntTxt").textContent = `of ${S.people.length} playing` + (pl.length ? ` · avg ${fmt(pl.reduce((a, p) => a + p.r, 0) / pl.length)}` : "");
+    renderRules();
     renderSettings();
     markStale();
   }
+
+  function renderRules() {
+    const box = $("rulesBox"), pl = playing();
+    if (pl.length < 2) { box.hidden = true; return; }
+    box.hidden = false;
+    const prevA = $("ruleA").value, prevB = $("ruleB").value;
+    const opts = pl.map((p) => `<option value="${esc(p.n)}">${esc(p.n)}</option>`).join("");
+    $("ruleA").innerHTML = opts; $("ruleB").innerHTML = opts;
+    if (pl.some((p) => p.n === prevA)) $("ruleA").value = prevA;
+    if (pl.some((p) => p.n === prevB)) $("ruleB").value = prevB;
+    else if (pl.length > 1) $("ruleB").selectedIndex = 1;
+    const active = new Set(S.people.map((p) => p.n.toLowerCase()));
+    S.rules = S.rules.filter((r) => active.has(r.a.toLowerCase()) && active.has(r.b.toLowerCase()) && r.a.toLowerCase() !== r.b.toLowerCase());
+    $("ruleList").innerHTML = S.rules.map((r, i) => `<span class="rchip">${esc(r.a)} ${r.type === "same" ? "+" : "×"} ${esc(r.b)} <small style="color:var(--muted)">(${r.type === "same" ? "together" : "apart"})</small><button data-ri="${i}" aria-label="Remove rule">×</button></span>`).join("");
+  }
+  $("ruleList").onclick = (ev) => {
+    const b = ev.target.closest("button[data-ri]"); if (!b) return;
+    S.rules.splice(+b.dataset.ri, 1); haptic(); save(); renderRules(); markStale();
+  };
+  $("addRuleBtn").onclick = () => {
+    const a = $("ruleA").value, b = $("ruleB").value, type = $("ruleType").value;
+    if (!a || !b || a.toLowerCase() === b.toLowerCase()) { toast("Pick two different players"); return; }
+    const key = [a.toLowerCase(), b.toLowerCase()].sort().join("\u0001");
+    S.rules = S.rules.filter((r) => [r.a.toLowerCase(), r.b.toLowerCase()].sort().join("\u0001") !== key);
+    S.rules.push({ a, b, type });
+    haptic(); save(); renderRules(); markStale();
+  };
 
   $("list").addEventListener("click", (ev) => {
     const b = ev.target.closest("button[data-a]"); if (!b) return;
@@ -262,12 +324,26 @@
   $("extraSeg").onclick = (ev) => { const b = ev.target.closest("button"); if (!b) return; S.extra = b.dataset.x; haptic(); save(); renderSettings(); markStale(); };
 
   // ---- balancing ----
-  // sizes: array of group sizes; players: [{n,r}]. Returns list of groups (arrays of players).
-  function balance(players, sizes) {
+  function ruleViolations(g, rules) {
+    if (!rules.length) return 0;
+    const grpOf = new Map();
+    g.forEach((arr, gi) => arr.forEach((p) => grpOf.set(p.n.toLowerCase(), gi)));
+    let v = 0;
+    for (const r of rules) {
+      const ga = grpOf.get(r.a.toLowerCase()), gb = grpOf.get(r.b.toLowerCase());
+      if (ga === undefined || gb === undefined) continue;
+      if (r.type === "same" ? ga !== gb : ga === gb) v++;
+    }
+    return v;
+  }
+  // sizes: array of group sizes; players: [{n,r}]. Returns list of [key, groups, viol].
+  function balance(players, sizes, rules = S.rules) {
     const k = sizes.length, n = players.length;
+    const activeSet = new Set(players.map((p) => p.n.toLowerCase()));
+    const activeRules = (rules || []).filter((r) => activeSet.has(r.a.toLowerCase()) && activeSet.has(r.b.toLowerCase()));
     const mean = players.reduce((a, p) => a + p.r, 0) / k;
     const RESTARTS = Math.max(60, Math.min(400, Math.floor(30000 / Math.max(1, n * n / 4))));
-    let best = null, bestKey = null; const pool = new Map();
+    let best = null; const pool = new Map();
     for (let t = 0; t < RESTARTS; t++) {
       // start: half snake draft (strongest first, random tie order), half pure random
       let order = shuffle(players);
@@ -282,28 +358,34 @@
         const G = gOrder[gi]; g[G].push(p); tot[G] += p.r;
         gi += dir; if (gi >= k) { gi = k - 1; dir = -1; } else if (gi < 0) { gi = 0; dir = 1; }
       }
-      // hill-climb on sum of squared deviations, via swaps (sizes stay fixed)
+      // hill-climb on violations + sum of squared deviations, via swaps (sizes stay fixed)
       let improved = true, it = 0;
       while (improved && it++ < 200) {
         improved = false;
+        let curViol = activeRules.length ? ruleViolations(g, activeRules) : 0;
         for (const a of shuffle([...Array(k).keys()])) for (let b = 0; b < k; b++) {
           if (a === b) continue;
           for (let i = 0; i < g[a].length; i++) for (let j = 0; j < g[b].length; j++) {
-            const d = g[b][j].r - g[a][i].r; if (!d) continue;
-            const before = (tot[a] - mean) ** 2 + (tot[b] - mean) ** 2;
-            const after = (tot[a] + d - mean) ** 2 + (tot[b] - d - mean) ** 2;
-            if (after < before - 1e-9) { const x = g[a][i]; g[a][i] = g[b][j]; g[b][j] = x; tot[a] += d; tot[b] -= d; improved = true; }
+            const d = g[b][j].r - g[a][i].r;
+            if (!d && !activeRules.length) continue;
+            const before = curViol * 1e9 + (tot[a] - mean) ** 2 + (tot[b] - mean) ** 2;
+            const x = g[a][i]; g[a][i] = g[b][j]; g[b][j] = x;
+            const nextViol = activeRules.length ? ruleViolations(g, activeRules) : 0;
+            const after = nextViol * 1e9 + (tot[a] + d - mean) ** 2 + (tot[b] - d - mean) ** 2;
+            if (after < before - 1e-9) { tot[a] += d; tot[b] -= d; curViol = nextViol; improved = true; }
+            else { g[b][j] = g[a][i]; g[a][i] = x; }
           }
         }
       }
+      const viol = ruleViolations(g, activeRules);
       const range = Math.max(...tot) - Math.min(...tot);
       const ssd = tot.reduce((s, x) => s + (x - mean) ** 2, 0);
-      const score = range * 1e6 + ssd;
+      const score = viol * 1e12 + range * 1e6 + ssd;
       const key = g.map((x) => x.map((p) => p.n).sort().join("\u0001")).sort().join("\u0002");
       if (!best || score < best.score - 1e-9) { best = { score }; pool.clear(); }
-      if (score <= best.score + 1e-9 && !pool.has(key)) pool.set(key, g.map((x) => x.slice()));
+      if (score <= best.score + 1e-9 && !pool.has(key)) pool.set(key, [g.map((x) => x.slice()), viol]);
     }
-    return [...pool.entries()];
+    return [...pool.entries()].map(([key, [groups, viol]]) => [key, groups, viol]);
   }
 
   function build() {
@@ -327,14 +409,14 @@
     const options = balance(inPlay, sizes);
     const lastKey = S.last && S.last.key;
     const fresh = options.filter(([key]) => key !== lastKey);
-    const [key, groups] = (fresh.length ? fresh : options)[rint((fresh.length ? fresh : options).length)];
+    const [key, groups, viol] = (fresh.length ? fresh : options)[rint((fresh.length ? fresh : options).length)];
     const shuffledGroups = shuffle(groups);
-    S.last = { key, groups: shuffledGroups.map((g) => g.map((p) => p.n)), byes: byes.map((p) => p.n), sig: sig(), alts: options.length };
+    S.last = { key, groups: shuffledGroups.map((g) => g.map((p) => p.n)), byes: byes.map((p) => p.n), sig: sig(), alts: options.length, viol };
     haptic(); save(); renderList();
     if (S.speed === "instant") { renderResult(true); $("res").scrollIntoView({ behavior: "smooth", block: "start" }); }
     else draw();
   }
-  const sig = () => JSON.stringify([S.k, S.extra, playing().map((p) => [p.n, p.r]).sort()]);
+  const sig = () => JSON.stringify([S.k, S.extra, S.rules, playing().map((p) => [p.n, p.r]).sort()]);
 
   function markStale() { if (S.last) $("stale").hidden = S.last.sig === sig(); }
 
@@ -355,7 +437,7 @@
     const tots = groups.map((g) => g.tot), max = Math.max(...tots), min = Math.min(...tots);
     const spread = max - min;
     const tag = spread === 0 ? ["Perfectly even", "#22c55e"] : spread <= 1 ? ["Very close", "#84cc16"] : spread <= 3 ? ["Close", "#eab308"] : ["Best possible", "#f97316"];
-    $("sumTxt").innerHTML = empty ? `Building ${groups.length} groups…` : `Totals <b>${tots.join(" · ")}</b> &nbsp;<span class="bal" style="background:${tag[1]}22;color:${tag[1]}">${tag[0]}${spread ? ` (±${spread})` : ""}</span>`;
+    $("sumTxt").innerHTML = empty ? `Building ${groups.length} groups…` : `Totals <b>${tots.join(" · ")}</b> &nbsp;<span class="bal" style="background:${tag[1]}22;color:${tag[1]}">${tag[0]}${spread ? ` (±${spread})` : ""}</span>${R.viol ? ` <span class="bal" style="background:#f9731622;color:#fb923c">${R.viol} rule${R.viol > 1 ? "s" : ""} unmet</span>` : ""}`;
     const li = (m, j) => (empty ? `<li class="slot" data-k="${j}"><span class="ph"></span></li>` : `<li data-k="${j}"><span class="n">${esc(m.n)}</span><span class="r">${m.r}</span></li>`);
     let html = groups.map((g, i) => `
       <div class="grp" data-g="${i}" data-max="${max}" style="--gc:${g.col};${anim ? `animation-delay:${i * 90}ms` : "animation:none"}">
@@ -518,10 +600,93 @@
   renderAnimOpts();
   $("reBtn").onclick = build;
   $("copyBtn").onclick = copy;
+  function sendToMatchmaker(mmMode) {
+    if (D || !S.last) return;
+    const entries = view().groups.map((g) => (g.members.length === 1 ? g.members[0].n : `${g.name} (${g.members.map((m) => m.n).join(", ")})`));
+    if (entries.length < 2) return;
+    try { localStorage.setItem("mm-import", JSON.stringify({ mode: mmMode, entries })); } catch (e) {}
+    haptic();
+    location.href = `matchmaker.html#import=${mmMode}`;
+  }
+  $("toLeagueBtn").onclick = () => sendToMatchmaker("league");
+  $("toKOBtn").onclick = () => sendToMatchmaker("knockout");
   $("eyeBtn").onclick = () => { S.hideR = !S.hideR; haptic(); save(); renderResult(false); };
   $("byeReset").onclick = () => { if (!confirm("Reset everyone's sit-out count to 0?")) return; S.people.forEach((p) => (p.bye = 0)); save(); renderList(); toast("Sit-out history reset"); };
 
-  renderList(); renderResult(false);
+  function detectMatchmakerWinners() {
+    try {
+      const expandEntry = (entry) => {
+        const m = String(entry).match(/\(([^)]+)\)\s*$/);
+        if (m) return m[1].split(",").map((s) => s.trim()).filter(Boolean);
+        if (String(entry).includes(" & ")) return String(entry).split(" & ").map((s) => s.trim()).filter(Boolean);
+        return [String(entry).trim()];
+      };
+      const rosterMap = new Map(S.people.map((p) => [p.n.toLowerCase(), p]));
+      const koRaw = localStorage.getItem("mm-ko");
+      if (koRaw) {
+        const ko = JSON.parse(koRaw);
+        if (ko && ko.size && ko.win) {
+          const R = Math.log2(ko.size);
+          let cur = ko.r1;
+          for (let r = 0; r < R; r++) {
+            const nxt = [];
+            for (let m = 0; m < cur.length / 2; m++) {
+              const a = cur[2 * m], b = cur[2 * m + 1];
+              let w = ko.win[`${r}-${m}`];
+              if (r === 0 && (a === null || b === null)) w = a === null ? 1 : 0;
+              nxt.push(w === undefined ? undefined : w === 0 ? a : b);
+            }
+            cur = nxt;
+          }
+          const champ = cur[0];
+          if (champ) {
+            const matched = expandEntry(champ).map((n) => rosterMap.get(n.toLowerCase())).filter(Boolean);
+            if (matched.length) return { sig: "ko:" + champ + ":" + Object.keys(ko.win).length, winners: matched };
+          }
+        }
+      }
+      const lgRaw = localStorage.getItem("mm-league");
+      if (lgRaw) {
+        const lg = JSON.parse(lgRaw);
+        if (lg && Array.isArray(lg.rounds) && lg.entries) {
+          const all = lg.rounds.flat().filter((m) => !m.bye);
+          const done = all.filter((m) => m.sh !== "" && m.sa !== "");
+          if (all.length && done.length === all.length) {
+            const t = {};
+            lg.entries.forEach((e) => (t[e] = { name: e, pts: 0, f: 0, a: 0, w: 0 }));
+            done.forEach((m) => {
+              const H = t[m.h], A = t[m.a], x = +m.sh, y = +m.sa;
+              if (!H || !A) return;
+              H.f += x; H.a += y; A.f += y; A.a += x;
+              if (x > y) { H.w++; H.pts += lg.win; } else if (x < y) { A.w++; A.pts += lg.win; } else { H.pts += lg.draw; A.pts += lg.draw; }
+            });
+            const rows = Object.values(t).sort((p, q) => q.pts - p.pts || (q.f - q.a) - (p.f - p.a) || q.f - p.f || q.w - p.w);
+            if (rows.length) {
+              const top = rows.filter((r) => r.pts === rows[0].pts && (r.f - r.a) === (rows[0].f - rows[0].a) && r.f === rows[0].f && r.w === rows[0].w);
+              const matched = top.flatMap((r) => expandEntry(r.name)).map((n) => rosterMap.get(n.toLowerCase())).filter(Boolean);
+              if (matched.length) return { sig: "lg:" + top.map((r) => r.name).join(",") + ":" + done.length, winners: matched };
+            }
+          }
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+  function refreshSyncBtn() {
+    const info = detectMatchmakerWinners();
+    $("syncWrap").hidden = !info || S.lastSynced === info.sig;
+  }
+  $("syncBtn").onclick = () => {
+    const info = detectMatchmakerWinners(); if (!info) return;
+    const names = info.winners.map((p) => p.n).join(", ");
+    if (!confirm(`Raise rating by +1 (max 10) for Matchmaker winner(s): ${names}?`)) return;
+    info.winners.forEach((p) => (p.r = clampR(p.r + 1)));
+    S.lastSynced = info.sig;
+    haptic(); save(); renderList(); refreshSyncBtn(); toast(`Updated ${names}`);
+  };
+
+  renderList(); renderResult(false); refreshSyncBtn();
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(() => {});
 </script>
 <script>
   // no zoom: block pinch + double-tap zoom (iOS ignores user-scalable=no on its own)

@@ -1,0 +1,14 @@
+{
+  "name": "Pocket tools",
+  "short_name": "Pocket tools",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1b1b1f",
+  "theme_color": "#1b1b1f",
+  "icons": [
+    { "src": "icon-scoreboard.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-snooker.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-matchmaker.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-groups.png", "sizes": "192x192", "type": "image/png" }
+  ]
+}
