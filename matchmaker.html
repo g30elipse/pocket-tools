@@ -160,6 +160,83 @@
   .next-lbl { display: block; color: #fed7aa; font-size: 13.5px; font-weight: 700; margin-bottom: 10px; }
   .next-act .row button { flex: 1; min-width: 130px; }
   body.drawing .next-act { opacity: .45; pointer-events: none; }
+  /* ---- print / share sheet ---- */
+  .pr-box { max-width: 420px; max-height: calc(100vh - 32px); overflow: auto; }
+  .pr-box label.pr-t { font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 12px; }
+  .pr-box label.pr-t input { display: block; width: 100%; margin-top: 5px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: #0b1220; color: var(--ink); font-size: 16px; font-weight: 600; outline: none; }
+  .pr-opts { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .pr-opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: #0b1220; font-size: 15px; font-weight: 600; margin: 0; cursor: pointer; }
+  .pr-opt input { width: 20px; height: 20px; accent-color: var(--acc); flex: none; }
+  .pr-opt small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; margin-top: 1px; }
+  .pr-opt.dis { opacity: .45; }
+  .pr-fill { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-bottom: 14px; }
+  #shot { position: fixed; inset: 0; z-index: 90; background: rgba(3,6,12,.97); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
+  #shot.show { display: flex; }
+  #shot .imgs { display: flex; flex-direction: column; gap: 10px; overflow: auto; max-height: 78vh; }
+  #shot img { max-width: 100%; -webkit-touch-callout: default; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+  #shot p { margin: 0; color: #ddd; text-align: center; font-size: 14px; }
+  #printArea { display: none; }
+  #prStage { position: fixed; left: -20000px; top: 0; }
+
+  /* ---- printable pages (paper look; also used for share images) ---- */
+  .pg { background: #fff; color: #111; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; padding: 0; box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pg * { box-sizing: border-box; }
+  .pg.land { width: 277mm; }
+  .pg.port { width: 190mm; }
+  .pg.fix.land { height: 190mm; display: flex; flex-direction: column; }
+  .pg-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 2.5px solid #111; padding-bottom: 6px; margin-bottom: 10px; }
+  .pg-h h1 { margin: 0; font-size: 22pt; line-height: 1.05; font-weight: 800; letter-spacing: -.01em; }
+  .pg-h .sub { font-size: 9.5pt; color: #555; text-align: right; white-space: nowrap; }
+  .pg-h .kind { display: block; font-size: 9pt; text-transform: uppercase; letter-spacing: .12em; color: #c2410c; font-weight: 800; margin-bottom: 3px; }
+  .pg-f { margin-top: 8px; font-size: 7.5pt; color: #999; display: flex; justify-content: space-between; }
+  .pg .br { flex: 1; min-height: 0; }
+  .pg .br svg { width: 100%; height: 100%; display: block; }
+  .pg h2 { font-size: 12pt; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .08em; }
+  .pg table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  .pg .st th { font-size: 8.5pt; text-transform: uppercase; letter-spacing: .05em; color: #555; border-bottom: 1.5px solid #111; padding: 5px 6px; text-align: center; }
+  .pg .st td { border-bottom: 1px solid #ccc; padding: 7px 6px; text-align: center; font-size: 11pt; height: 9mm; }
+  .pg .st th:nth-child(2), .pg .st td:nth-child(2) { text-align: left; width: 50%; }
+  .pg .st td.pts { font-weight: 800; }
+  .pg .st tr.top td { background: #fff7ed; }
+  .pg .champ-p { margin-top: 10px; padding: 8px 12px; border: 2px solid #111; border-radius: 8px; font-weight: 800; font-size: 12pt; }
+  .pg .fxs { column-count: 2; column-gap: 8mm; }
+  .pg .rd { break-inside: avoid; margin-bottom: 5mm; border: 1px solid #bbb; border-radius: 6px; padding: 6px 8px 4px; }
+  .pg .rd h3 { margin: 0 0 4px; font-size: 9pt; text-transform: uppercase; letter-spacing: .1em; color: #c2410c; }
+  .pg .fl { display: grid; grid-template-columns: 1fr 9mm 3mm 9mm 1fr; align-items: center; gap: 4px; padding: 3px 0; border-top: 1px dashed #ddd; font-size: 10pt; }
+  .pg .fl:first-of-type { border-top: 0; }
+  .pg .fl .h { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pg .fl .a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pg .fl b.w { font-weight: 800; }
+  .pg .bx { height: 7mm; border: 1.3px solid #111; border-radius: 3px; display: grid; place-items: center; font-weight: 800; font-size: 11pt; }
+  .pg .fl .dash { text-align: center; color: #777; }
+  .pg .byel { font-size: 9pt; color: #777; font-style: italic; padding: 3px 0; border-top: 1px dashed #ddd; }
+  .pg .xt { table-layout: fixed; }
+  .pg .xt th, .pg .xt td { border: 1px solid #999; text-align: center; font-size: 9.5pt; height: 9mm; padding: 2px; }
+  .pg .xt th { background: #f3f4f6; font-size: 8.5pt; }
+  .pg .xt th.nm, .pg .xt td.nm { text-align: left; width: 34mm; padding-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pg .xt td.self { background: repeating-linear-gradient(135deg, #e5e7eb 0 4px, #fff 4px 8px); }
+  .pg .xt td.w { font-weight: 800; }
+  .pg .xt td.tot { font-weight: 800; width: 12mm; }
+  .pg .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .pg .mc { break-inside: avoid; border: 1.5px dashed #888; border-radius: 8px; padding: 10px 12px; height: 62mm; display: flex; flex-direction: column; gap: 8px; }
+  .pg .mc-h { display: flex; justify-content: space-between; gap: 8px; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .08em; color: #555; }
+  .pg .mc-h b { color: #c2410c; }
+  .pg .mc-p { display: flex; align-items: center; gap: 10px; font-size: 14pt; font-weight: 700; }
+  .pg .mc-p .nm { flex: 1; min-width: 0; border-bottom: 1px solid #bbb; padding-bottom: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 1.4em; }
+  .pg .mc-p .bx { width: 16mm; height: 11mm; }
+  .pg .mc-vs { font-size: 8pt; color: #999; text-transform: uppercase; letter-spacing: .1em; margin: -4px 0; }
+  .pg .mc-w { margin-top: auto; display: flex; gap: 10px; font-size: 8.5pt; color: #555; }
+  .pg .mc-w span { flex: 1; border-bottom: 1px solid #bbb; padding-bottom: 2px; }
+  @media print {
+    @page { size: A4; margin: 10mm; }
+    @page land { size: A4 landscape; margin: 10mm; }
+    html, body { background: #fff !important; }
+    body > *:not(#printArea) { display: none !important; }
+    #printArea { display: block; }
+    .pg { break-after: page; }
+    .pg:last-child { break-after: auto; }
+    .pg.land { page: land; }
+  }
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--acc2); color: #04210f; padding: 10px 16px; border-radius: 999px; font-weight: 700; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 70; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
 </style>
 </head>
@@ -250,6 +327,22 @@
     </div>
   </div>
 </div>
+<div id="prSheet" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-box pr-box">
+    <h3>🖨 Print or share</h3>
+    <label class="pr-t">Title<input id="prTitle" maxlength="60" placeholder="Sunday Snooker Cup" /></label>
+    <div id="prOpts" class="pr-opts"></div>
+    <div class="seg pr-fill" id="prFill"><button data-fill="results" class="on">With results</button><button data-fill="blank">Blank to fill in</button></div>
+    <div class="modal-acts">
+      <button id="prPrint" class="btn go">🖨 Print / Save PDF</button>
+      <button id="prImg" class="btn ghost">🖼 Share as image</button>
+      <button id="prClose" class="btn ghost">Close</button>
+    </div>
+  </div>
+</div>
+<div id="shot"><div class="imgs" id="shotImgs"></div><p>Long-press an image → Save to Photos / Share</p><button id="shotClose" class="btn ghost">Close</button></div>
+<div id="printArea"></div>
+<div id="prStage"></div>
 <div id="toast">Copied!</div>
 
 <script>
@@ -615,7 +708,7 @@
       <div class="rnd${anim ? " anim" : ""}" style="${anim ? `animation-delay:${Math.min(ri * 0.12, 2.4)}s` : ""}"><h3>Round ${ri + 1}${league.legs === 2 ? (ri < half ? " · 1st leg" : " · 2nd leg") : ""}</h3>${
         rd.map((m, mi) => m.bye ? `<div class="byeln">🛋️ Bye: ${esc(m.bye)}</div>` :
           `<div class="fx" data-n="${ri}-${mi}"><span class="h" title="${esc(m.h)}">${esc(m.h)}</span><input inputmode="numeric" pattern="[0-9]*" data-k="sh" value="${m.sh}" aria-label="${esc(m.h)} score" /><span class="dash">–</span><input inputmode="numeric" pattern="[0-9]*" data-k="sa" value="${m.sa}" aria-label="${esc(m.a)} score" /><span class="a" title="${esc(m.a)}">${esc(m.a)}</span><button class="fx-go" data-n="${ri}-${mi}" aria-label="Open match scoreboard" title="Open in Scoreboard / Snooker">📊</button></div>`).join("")
-      }</div>`).join("") + `<div class="row"><button id="lgNew" class="btn ghost">New league</button></div>`;
+      }</div>`).join("") + `<div class="row"><button id="lgPrint" class="btn ghost">🖨 Print / share</button><button id="lgNew" class="btn ghost">New league</button></div>`;
     $("league").querySelectorAll(".fx input").forEach((inp) => {
       inp.oninput = () => {
         const v = inp.value.replace(/\D/g, "").slice(0, 4); if (v !== inp.value) inp.value = v;
@@ -627,6 +720,7 @@
       const [ri, mi] = b.dataset.n.split("-").map(Number), m = league.rounds[ri][mi];
       openMatchSheet({ type: "league", a: m.h, b: m.a });
     }));
+    $("lgPrint").onclick = () => openPrint();
     $("lgNew").onclick = () => { if (!confirm("Delete this league and all its scores?")) return; league = null; saveLeague(); renderLeague(); $("go").textContent = "Draw the league"; };
     $("go").textContent = "New league 🔀";
     renderTable();
@@ -708,7 +802,7 @@
     const heads = rounds.map((_, r) => `<div>${roundName(r, R)}</div>`).join("") + `<div>Champion</div>`;
     box.innerHTML = `<div class="card"><div class="ko"><div class="ko-in2"><div class="ko-heads">${heads}</div><div class="ko-in" id="koIn">${cols}<svg class="ko-svg" id="koSvg"></svg></div></div></div>
       <p class="ko-hint">Tap a player to advance them, or tap ⋯ to enter scores / open Scoreboard. Swipe sideways for later rounds.</p>
-      <div class="row"><button id="koNew" class="btn ghost">New bracket</button></div>
+      <div class="row"><button id="koPrint" class="btn ghost">🖨 Print / share</button><button id="koNew" class="btn ghost">New bracket</button></div>
       ${champ && !opt.blank ? `<div class="champ">🏆 Champion: ${esc(champ)}</div>` : ""}</div>`;
     drawLines();
     box.querySelectorAll(".ko-p").forEach((el) => (el.onclick = () => tapKO(+el.dataset.r, +el.dataset.m, +el.dataset.s)));
@@ -717,6 +811,7 @@
       const r = +el.dataset.r, m = +el.dataset.m, mt = rounds[r][m];
       openMatchSheet({ type: "ko", r, m, a: mt.a, b: mt.b, sc: mt.sc });
     }));
+    $("koPrint").onclick = () => openPrint();
     $("koNew").onclick = () => { if (!confirm("Delete this bracket and its results?")) return; ko = null; saveKO(); renderKO(); $("go").textContent = "Draw the bracket"; };
     $("go").textContent = "New draw 🔀";
   }
@@ -830,6 +925,210 @@
   };
   $("msBoard").onclick = () => launchScore("scoreboard.html");
   $("msSnooker").onclick = () => launchScore("snooker.html");
+
+  // ---- print & share: paper pages (bracket, table, fixtures, results grid, match cards) ----
+  const PRINT = { fill: "results", sel: {} };
+  const today = () => new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+  const clip = (s, n) => { s = String(s); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+  const pageHead = (kind, title, sub) => `<div class="pg-h"><div><span class="kind">${esc(kind)}</span><h1>${esc(title)}</h1></div><div class="sub">${sub}</div></div>`;
+  const pageFoot = (extra = "") => `<div class="pg-f"><span>${extra}</span><span>Pocket tools · Matchmaker</span></div>`;
+  function koRoundsFor(blank) {
+    if (!blank) return resolve();
+    const keep = ko; ko = Object.assign({}, ko, { win: {}, sc: {} });
+    try { return resolve(); } finally { ko = keep; }
+  }
+  function bracketSVG(blank) {
+    const R = Math.log2(ko.size), rounds = koRoundsFor(blank), M = ko.size / 2;
+    const BW = 210, SH = 26, GAP = 56, HEAD = 26, SC = 30, WW = (R + 1) * BW + R * GAP;
+    const UNIT = Math.max(2 * SH + 14, (WW * 0.58 - HEAD) / M), H = M * UNIT; // fill a landscape page
+    const colX = (r) => r * (BW + GAP), midY = (r, m) => HEAD + (m + 0.5) * (H / (ko.size >> (r + 1)));
+    let out = "", lines = "";
+    rounds.forEach((rd, r) => {
+      out += `<text x="${colX(r) + BW / 2}" y="15" text-anchor="middle" font-size="12" font-weight="800" fill="#c2410c" letter-spacing="1.5">${esc(roundName(r, R).toUpperCase())}</text>`;
+      rd.forEach((mt, m) => {
+        const x = colX(r), y = midY(r, m) - SH;
+        [mt.a, mt.b].forEach((v, side) => {
+          const yy = y + side * SH, win = mt.w === side && mt.a !== null && mt.b !== null, lose = mt.w !== undefined && mt.w !== side && mt.a !== null && mt.b !== null;
+          const fill = win ? "#fff7ed" : "#fff";
+          out += `<rect x="${x}" y="${yy}" width="${BW}" height="${SH}" fill="${fill}" stroke="#111" stroke-width="1.2"/>`;
+          out += `<line x1="${x + BW - SC}" y1="${yy}" x2="${x + BW - SC}" y2="${yy + SH}" stroke="#111" stroke-width="1"/>`;
+          let label = "", st = "";
+          if (v === null) { label = "bye"; st = ` font-style="italic" fill="#999"`; }
+          else if (v !== undefined) { label = clip(v, 24); st = win ? ` font-weight="800"` : lose ? ` fill="#888"` : ""; }
+          if (label) out += `<text x="${x + 8}" y="${yy + SH / 2 + 4.5}" font-size="13"${st}>${esc(label)}</text>`;
+          const sc = !blank && mt.sc && mt.sc[side] !== undefined && mt.sc[side] !== "" ? mt.sc[side] : "";
+          if (sc !== "") out += `<text x="${x + BW - SC / 2}" y="${yy + SH / 2 + 4.5}" font-size="13" font-weight="800" text-anchor="middle">${esc(sc)}</text>`;
+        });
+        if (r < R - 1) {
+          const x1 = x + BW, y1 = midY(r, m), x2 = colX(r + 1), y2 = midY(r + 1, m >> 1), mx = x1 + GAP / 2;
+          lines += `M${x1} ${y1}H${mx}V${y2}H${x2}`;
+        }
+      });
+    });
+    const cx = colX(R), cy = midY(R - 1, 0), champ = winnerOf(rounds[R - 1][0]);
+    lines += `M${colX(R - 1) + BW} ${cy}H${cx}`;
+    out += `<text x="${cx + BW / 2}" y="15" text-anchor="middle" font-size="12" font-weight="800" fill="#c2410c" letter-spacing="1.5">CHAMPION</text>`;
+    out += `<rect x="${cx}" y="${cy - 22}" width="${BW}" height="44" rx="6" fill="${champ ? "#fff7ed" : "#fff"}" stroke="#111" stroke-width="2.4"/>`;
+    out += `<text x="${cx + BW / 2}" y="${cy + 6}" text-anchor="middle" font-size="16" font-weight="800">${champ ? "🏆 " + esc(clip(champ, 20)) : ""}</text>`;
+    const W = cx + BW + 4, HH = HEAD + H + 4;
+    return `<svg viewBox="-2 0 ${W} ${HH}" preserveAspectRatio="xMidYMin meet" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"><path d="${lines}" fill="none" stroke="#111" stroke-width="1.4"/>${out}</svg>`;
+  }
+  function koCards(blank) {
+    const R = Math.log2(ko.size), rounds = koRoundsFor(blank), list = [];
+    rounds.forEach((rd, r) => rd.forEach((mt, m) => {
+      if (mt.a === null || mt.b === null) return;
+      const known = mt.a !== undefined && mt.b !== undefined;
+      if (blank ? r === 0 : known && mt.w === undefined) list.push({ cap: `${roundName(r, R)} · Match ${m + 1}`, a: mt.a, b: mt.b });
+    }));
+    return list;
+  }
+  function leagueCards(blank) {
+    const list = [];
+    league.rounds.forEach((rd, ri) => rd.forEach((m) => { if (!m.bye && (blank || !played(m))) list.push({ cap: `Round ${ri + 1}`, a: m.h, b: m.a }); }));
+    return list;
+  }
+  function cardsPages(kind, title, cards) {
+    const pages = [];
+    for (let i = 0; i < cards.length; i += 8) {
+      const chunk = cards.slice(i, i + 8);
+      pages.push(`<div class="pg port">${pageHead(kind, title, `Match cards · ${today()}`)}<div class="cards">${chunk.map((c) => `
+        <div class="mc"><div class="mc-h"><b>${esc(c.cap)}</b></div>
+          <div class="mc-p"><span class="nm">${c.a ? esc(c.a) : ""}</span><span class="bx"></span></div>
+          <div class="mc-vs">vs</div>
+          <div class="mc-p"><span class="nm">${c.b ? esc(c.b) : ""}</span><span class="bx"></span></div>
+          <div class="mc-w"><span>Winner</span><span>Table</span><span>Sign</span></div></div>`).join("")}</div>${pageFoot(`Page ${i / 8 + 1} of ${Math.ceil(cards.length / 8)}`)}</div>`);
+    }
+    return pages;
+  }
+  function printOptions() {
+    if (mode === "knockout" && ko) {
+      const n = koCards(PRINT.fill === "blank").length;
+      return [["bracket", "Bracket", "Landscape page, fits up to 64 players", true], ["cards", `Match cards (${n})`, PRINT.fill === "blank" ? "Every first-round match, 8 per page" : "Matches ready to play, 8 per page", false, !n]];
+    }
+    if (mode === "league" && league) {
+      const n = leagueCards(PRINT.fill === "blank").length, big = league.entries.length > 16;
+      return [["table", "League table", "Standings with P W D L +/− Pts", true], ["fixtures", "Fixtures & results", "Every round, with score boxes", true],
+        ["grid", "Results grid", big ? "Up to 16 players" : "Everyone vs everyone at a glance", !big, big], ["cards", `Match cards (${n})`, PRINT.fill === "blank" ? "Every match, 8 per page" : "Matches still to play, 8 per page", false, !n]];
+    }
+    return [];
+  }
+  function buildPages(sel, fill = PRINT.fill) {
+    const blank = fill === "blank", pages = [];
+    if (mode === "knockout" && ko) {
+      const title = ko.title || "Knockout", players = ko.r1.filter((x) => x !== null).length;
+      if (sel.bracket) pages.push(`<div class="pg land fix">${pageHead("Knockout", title, `${players} players · ${today()}`)}<div class="br">${bracketSVG(blank)}</div>${pageFoot(blank ? "Write scores in the boxes" : "")}</div>`);
+      if (sel.cards) pages.push(...cardsPages("Knockout", title, koCards(blank)));
+    } else if (mode === "league" && league) {
+      const title = league.title || "League", all = league.rounds.flat().filter((m) => !m.bye), done = all.filter(played).length;
+      const sub = `${league.entries.length} players · ${league.legs === 2 ? "home & away" : "single round robin"} · W${league.win} D${league.draw} · ${today()}`;
+      if (sel.table) {
+        const rows = blank ? league.entries.map((e) => ({ name: e })) : standings();
+        const sd = (r) => (r.f - r.a > 0 ? "+" : "") + (r.f - r.a);
+        let champ = "";
+        if (!blank && done === all.length && all.length) champ = `<div class="champ-p">🏆 Champion: ${esc(rows[0].name)}</div>`;
+        pages.push(`<div class="pg port">${pageHead("League table", title, sub)}<table class="st"><tr><th>#</th><th>Name</th><th>P</th><th>W</th><th>D</th><th>L</th><th>+/−</th><th>Pts</th></tr>${
+          rows.map((r, i) => blank ? `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`
+            : `<tr class="${i === 0 && done ? "top" : ""}"><td>${i + 1}</td><td>${esc(r.name)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${sd(r)}</td><td class="pts">${r.pts}</td></tr>`).join("")
+        }</table>${champ}${pageFoot(blank ? "" : `${done}/${all.length} matches played`)}</div>`);
+      }
+      if (sel.fixtures) {
+        const half = league.rounds.length / league.legs;
+        pages.push(`<div class="pg port">${pageHead("Fixtures", title, sub)}<div class="fxs">${league.rounds.map((rd, ri) => `<div class="rd"><h3>Round ${ri + 1}${league.legs === 2 ? (ri < half ? " · 1st leg" : " · 2nd leg") : ""}</h3>${
+          rd.map((m) => {
+            if (m.bye) return `<div class="byel">Bye: ${esc(m.bye)}</div>`;
+            const p = !blank && played(m), hw = p && +m.sh > +m.sa, aw = p && +m.sa > +m.sh;
+            return `<div class="fl"><span class="h">${hw ? `<b class="w">${esc(m.h)}</b>` : esc(m.h)}</span><span class="bx">${p ? esc(m.sh) : ""}</span><span class="dash">–</span><span class="bx">${p ? esc(m.sa) : ""}</span><span class="a">${aw ? `<b class="w">${esc(m.a)}</b>` : esc(m.a)}</span></div>`;
+          }).join("")}</div>`).join("")}</div>${pageFoot()}</div>`);
+      }
+      if (sel.grid && league.entries.length <= 16) {
+        const E = league.entries, idx = new Map(E.map((e, i) => [e, i])), cell = E.map(() => E.map(() => []));
+        league.rounds.flat().forEach((m) => {
+          if (m.bye) return;
+          const i = idx.get(m.h), j = idx.get(m.a), p = !blank && played(m);
+          if (league.legs === 2) cell[i][j].push(p ? [m.sh, m.sa] : null);
+          else { cell[i][j].push(p ? [m.sh, m.sa] : null); cell[j][i].push(p ? [m.sa, m.sh] : null); }
+        });
+        const pts = blank ? null : Object.fromEntries(standings().map((r) => [r.name, r.pts]));
+        pages.push(`<div class="pg port">${pageHead("Results grid", title, `${league.legs === 2 ? "Row = home, column = away" : "Row player's score first"} · ${today()}`)}<table class="xt"><tr><th class="nm"></th>${E.map((_, j) => `<th>${j + 1}</th>`).join("")}<th>Pts</th></tr>${
+          E.map((e, i) => `<tr><td class="nm">${i + 1}. ${esc(e)}</td>${E.map((_, j) => {
+            if (i === j) return `<td class="self"></td>`;
+            const rs = cell[i][j].filter(Boolean), w = rs.length && rs.every((r) => +r[0] > +r[1]);
+            return `<td class="${w ? "w" : ""}">${rs.map((r) => `${esc(r[0])}–${esc(r[1])}`).join("<br>")}</td>`;
+          }).join("")}<td class="tot">${pts ? pts[e] : ""}</td></tr>`).join("")
+        }</table>${pageFoot()}</div>`);
+      }
+      if (sel.cards) pages.push(...cardsPages("League", title, leagueCards(blank)));
+    }
+    return pages;
+  }
+  function renderPrintOpts() {
+    const opts = printOptions();
+    opts.forEach(([k, , , def, dis]) => { if (PRINT.sel[k] === undefined) PRINT.sel[k] = def; if (dis) PRINT.sel[k] = false; });
+    $("prOpts").innerHTML = opts.map(([k, lbl, hint, , dis]) => `<label class="pr-opt${dis ? " dis" : ""}"><input type="checkbox" data-k="${k}"${PRINT.sel[k] ? " checked" : ""}${dis ? " disabled" : ""} /><span>${esc(lbl)}<small>${esc(hint)}</small></span></label>`).join("");
+    $("prOpts").querySelectorAll("input").forEach((i) => (i.onchange = () => { PRINT.sel[i.dataset.k] = i.checked; }));
+    document.querySelectorAll("#prFill button").forEach((b) => b.classList.toggle("on", b.dataset.fill === PRINT.fill));
+  }
+  function openPrint() {
+    if (D) return;
+    const t = mode === "knockout" ? ko : league; if (!t) return;
+    PRINT.sel = {};
+    $("prTitle").value = t.title || "";
+    renderPrintOpts();
+    $("prSheet").classList.add("show");
+  }
+  function saveTitle() {
+    const t = mode === "knockout" ? ko : league; if (!t) return;
+    t.title = $("prTitle").value.trim(); if (mode === "knockout") saveKO(); else saveLeague();
+  }
+  function chosen() { const sel = Object.assign({}, PRINT.sel); return Object.keys(sel).some((k) => sel[k]) ? sel : null; }
+  function doPrint() {
+    saveTitle(); const sel = chosen(); if (!sel) return flashToast("Pick something to print");
+    $("printArea").innerHTML = buildPages(sel).join("");
+    $("prSheet").classList.remove("show");
+    setTimeout(() => window.print(), 60);
+  }
+  function flashToast(msg) { const t = $("toast"), old = "Copied!"; t.textContent = msg; t.style.opacity = 1; setTimeout(() => { t.style.opacity = 0; t.textContent = old; }, 1600); }
+  async function pageToBlob(html) {
+    const stage = $("prStage"); stage.innerHTML = html;
+    const el = stage.firstElementChild, r = el.getBoundingClientRect(), W = Math.ceil(r.width), H = Math.ceil(r.height);
+    let css = "";
+    for (const sh of document.styleSheets) { try { for (const rule of sh.cssRules) if (rule.selectorText && rule.selectorText.includes(".pg")) css += rule.cssText + "\n"; } catch (e) {} }
+    const pad = 24, xml = new XMLSerializer().serializeToString(el);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W + 2 * pad}" height="${H + 2 * pad}"><foreignObject x="0" y="0" width="${W + 2 * pad}" height="${H + 2 * pad}"><div xmlns="http://www.w3.org/1999/xhtml" style="background:#fff;padding:${pad}px"><style>${css.replace(/]]>/g, "")}</style>${xml}</div></foreignObject></svg>`;
+    const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); await img.decode();
+    const k = 2, c = document.createElement("canvas"); c.width = (W + 2 * pad) * k; c.height = (H + 2 * pad) * k;
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    stage.innerHTML = "";
+    return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), "image/png"));
+  }
+  async function doImage() {
+    saveTitle(); const sel = chosen(); if (!sel) return flashToast("Pick something to share");
+    delete sel.cards; // cards are for printing
+    const pages = buildPages(sel); if (!pages.length) return flashToast("Match cards are print-only");
+    $("prImg").disabled = true;
+    try {
+      const t = mode === "knockout" ? ko : league, base = (t.title || (mode === "knockout" ? "bracket" : "league")).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "tournament";
+      const files = [];
+      for (let i = 0; i < pages.length; i++) files.push(new File([await pageToBlob(pages[i])], `${base}${pages.length > 1 ? "-" + (i + 1) : ""}.png`, { type: "image/png" }));
+      const touch = /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ""));
+      if (touch && navigator.canShare && navigator.canShare({ files })) {
+        try { await navigator.share({ files }); $("prSheet").classList.remove("show"); return; } catch (e) { if (e.name === "AbortError") return; }
+      }
+      if (touch) {
+        $("shotImgs").innerHTML = ""; files.forEach((f) => { const im = document.createElement("img"); im.src = URL.createObjectURL(f); $("shotImgs").appendChild(im); });
+        $("prSheet").classList.remove("show"); $("shot").classList.add("show"); return;
+      }
+      files.forEach((f) => { const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+      flashToast(files.length > 1 ? `${files.length} images saved` : "Image saved");
+    } catch (e) { flashToast("Couldn't make the image — use Print / Save PDF"); }
+    finally { $("prImg").disabled = false; }
+  }
+  $("prPrint").onclick = doPrint;
+  $("prImg").onclick = doImage;
+  $("prClose").onclick = () => { saveTitle(); $("prSheet").classList.remove("show"); };
+  $("prSheet").onclick = (e) => { if (e.target === $("prSheet")) { saveTitle(); $("prSheet").classList.remove("show"); } };
+  document.querySelectorAll("#prFill button").forEach((b) => (b.onclick = () => { PRINT.fill = b.dataset.fill; renderPrintOpts(); }));
+  $("shotClose").onclick = () => { $("shot").classList.remove("show"); $("shotImgs").querySelectorAll("img").forEach((i) => URL.revokeObjectURL(i.src)); $("shotImgs").innerHTML = ""; };
 
   // ---- modes, buttons, persistence ----
   function renderRoster() {

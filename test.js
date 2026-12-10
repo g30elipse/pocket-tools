@@ -144,7 +144,7 @@ async function main() {
   envMM.el("pDraw").value = "1";
   const mm = envMM.evalHtml(
     "matchmaker.html",
-    "{ match, setMode, setSpeed, createLeague, createKO, createSeededKO, seededDraw, entryNames, names, rawNames, offSet, standings, tapKO, koText, leagueText, colOf, initials, openMatchSheet, state: () => ({ mode, last, league, ko }) }"
+    "{ match, setMode, setSpeed, createLeague, createKO, createSeededKO, seededDraw, entryNames, names, rawNames, offSet, standings, tapKO, koText, leagueText, colOf, initials, openMatchSheet, buildPages, koCards, leagueCards, state: () => ({ mode, last, league, ko }) }"
   );
 
   mm.setSpeed("instant");
@@ -172,6 +172,17 @@ async function main() {
   await mm.createLeague(pairsRound2);
   assert.strictEqual(mm.state().mode, "league");
   assert.deepStrictEqual(mm.state().league.entries, pairsRound2);
+  {
+    const lg = mm.state().league, m0 = lg.rounds.flat().find((m) => !m.bye);
+    assert.strictEqual(mm.buildPages({ table: true, fixtures: true, grid: true, cards: true }, "results").length, 4, "table, fixtures, grid and one page of cards");
+    m0.sh = "5"; m0.sa = "2";
+    const pages = mm.buildPages({ table: true, fixtures: true, grid: true, cards: true }, "results");
+    assert.strictEqual(pages.length, 3, "no cards page once every match is played");
+    assert(pages[1].includes(">5</span>") && pages[2].includes("5–2") && pages[2].includes("2–5"), "results show in fixtures and mirrored in the grid");
+    assert.strictEqual(mm.leagueCards(false).length, lg.rounds.flat().filter((m) => !m.bye).length - 1);
+    assert(!mm.buildPages({ fixtures: true }, "blank")[0].includes(">5</span>"), "blank fixtures have empty boxes");
+    m0.sh = ""; m0.sa = "";
+  }
 
   // Teams with Extras join
   mm.offSet.clear();
@@ -198,6 +209,13 @@ async function main() {
   envMM.el("msSave").onclick();
   assert.strictEqual(mm.state().ko.win["0-0"], 0);
   assert(mm.koText().includes("Seed1 vs Seed4 (3–1) → Seed1"));
+
+  // Print pages: bracket shows the score, blank mode hides it; match cards only for matches still to play
+  const koPages = mm.buildPages({ bracket: true, cards: true }, "results");
+  assert(koPages[0].includes("<svg") && koPages[0].includes("Seed1") && koPages[0].includes(">3</text>"), "bracket page should show names and scores");
+  assert(!mm.buildPages({ bracket: true }, "blank")[0].includes(">3</text>"), "blank bracket should not show scores");
+  assert.strictEqual(mm.koCards(false).length, 1, "only Seed2 vs Seed3 is still to play");
+  assert.strictEqual(mm.koCards(true).length, 2, "blank cards cover every first-round match");
 
   // Import from Group Builder
   const impStore = { "mm-speed": "instant", "mm-import": JSON.stringify({ mode: "knockout", entries: ["Red (A, B)", "Blue (C, D)", "Green (E, F)"] }) };
