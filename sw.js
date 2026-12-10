@@ -1,4 +1,4 @@
-const CACHE = "pocket-tools-v2";
+const CACHE = "pocket-tools-v3";
 const ASSETS = [
   "./",
   "index.html",

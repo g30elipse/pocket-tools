@@ -89,6 +89,21 @@ button.sm{padding:3px 7px;font-size:12px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#222833;border:1px solid var(--ui-line);padding:9px 14px;border-radius:9px;opacity:0;pointer-events:none;transition:.25s;z-index:50}
 #toast.show{opacity:1;transform:translateX(-50%)}
 #printHost{display:none}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(5,7,10,.72);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.mbox{background:var(--ui-panel);border:1px solid var(--ui-line);border-radius:14px;width:min(1100px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.mhead{display:flex;align-items:center;gap:14px;padding:12px 14px;border-bottom:1px solid var(--ui-line);flex-wrap:wrap}
+.mhead b{font-size:16px}
+.tgrid{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;padding:16px}
+.tcat{grid-column:1/-1;margin:6px 0 -4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ui-mut)}
+.tcat:first-child{margin-top:0}
+.tcard{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px;text-align:left;white-space:normal;background:var(--ui-card)}
+.tcard:hover{border-color:var(--ui-acc);background:var(--ui-card)}
+.tcard b{font-size:13px}
+.tcard small{color:var(--ui-mut);font-size:11.5px}
+.tthumb{position:relative;height:200px;border-radius:8px;overflow:hidden;display:grid;place-items:center;margin-bottom:4px}
+.tthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b0d11}
+.tfb{font-size:20px;text-align:center;padding:10px}
 .hdl{cursor:grab;touch-action:none;color:var(--ui-mut);padding:4px 4px;font-size:16px;line-height:1;user-select:none;-webkit-user-select:none;flex:none}
 .hdl:hover{color:var(--ui-text)}
 .dragging{opacity:.45}
@@ -112,7 +127,11 @@ body.drag-on,body.drag-on *{cursor:grabbing!important;user-select:none;-webkit-u
   header.top{padding:6px 8px;gap:6px}
   header.top .brand,#expScale,.lg{display:none}
   header.top .sp{display:none}
-  #tplSel{flex:1}
+  #btnTpl{flex:1}
+  .tgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}
+  .modal{padding:8px}
+  .mhead label{order:3;flex-basis:100%}
+  .tthumb{height:150px}
   header.top button,header.top select{padding:5px 7px;font-size:13px}
 }
 @media print{
@@ -246,6 +265,8 @@ body.drag-on,body.drag-on *{cursor:grabbing!important;user-select:none;-webkit-u
 .poster.bs-circle .bdg{width:4.8em;height:4.8em;padding:.7em;border-radius:50%;box-shadow:0 0 0 .18em var(--bg),0 0 0 .3em var(--badge)}
 .poster.bs-tag .bdg{padding:.35em .7em .3em;border-radius:.2em;transform:rotate(-6deg)}
 .poster.bs-pill .bdg{padding:.35em .85em .3em;border-radius:999px;transform:none}
+.poster .bdg>span{font-size:calc(1em * var(--bf,1))}
+.poster .bdg.inl>span{font-size:1em}
 .poster .bdg.inl{position:static;display:inline-block;width:auto;height:auto;padding:.3em .7em .25em;clip-path:none;border-radius:999px;transform:none;margin-bottom:.35em;box-shadow:none;font-size:.78em}
 
 /* footer */
@@ -257,14 +278,7 @@ body.drag-on,body.drag-on *{cursor:grabbing!important;user-select:none;-webkit-u
 <body>
 <header class="top">
   <div class="brand">🍗 Menu Poster Maker</div>
-  <select id="tplSel" title="Start from a template">
-    <option value="">Templates…</option>
-    <option value="chicken">Fried chicken board</option>
-    <option value="cafe">Café chalkboard (TV)</option>
-    <option value="pizza">Pizzeria</option>
-    <option value="dhaba">Desi dhaba</option>
-    <option value="blank">Blank</option>
-  </select>
+  <button id="btnTpl" title="Start from a template">▦ Templates</button>
   <span class="sp"></span>
   <button id="btnOpen" title="Open a saved .json project">Open</button>
   <button id="btnSave" title="Save project (with images) as .json">Save<span class="lg"> project</span></button>
@@ -398,6 +412,10 @@ body.drag-on,body.drag-on *{cursor:grabbing!important;user-select:none;-webkit-u
 </div>
 </main>
 <div id="printHost"></div>
+<div id="tplModal" class="modal"><div class="mbox">
+  <div class="mhead"><b>Templates</b><label class="chk"><input type="checkbox" id="keepBrand"> Keep my name, logo &amp; contact</label><span style="flex:1"></span><button id="tplClose" class="ghost">✕</button></div>
+  <div class="tgrid" id="tgrid"></div>
+</div></div>
 <div id="toast"></div>
 <div id="shot"><img alt="Menu poster"><p>Long-press the image and choose “Save to Photos” / “Share”.</p><button id="shotClose">Close</button></div>
 <input type="file" id="fileImg" accept="image/*" hidden>
@@ -441,6 +459,14 @@ const THEMES = [
   { id: 'italia', name: 'Trattoria', colors: { bg: '#fffaf0', panel: '#ffffff', panelA: 0, primary: '#c8102e', accent: '#008c45', text: '#2b2b2b', muted: '#5a5a5a', price: '#008c45', badge: '#c8102e' }, tex: 'paper', texAmt: 45, fonts: { h: 'Lobster', b: 'Lato', p: 'Alfa Slab One', upper: false }, layout: { headerStyle: 'lines', priceStyle: 'plain', divider: 'line', badgeStyle: 'burst', imgBackdrop: 'circle', radius: 12 } },
   { id: 'street', name: 'Street Burger', colors: { bg: '#141414', panel: '#202020', panelA: 0, primary: '#ffcc00', accent: '#ff5a1f', text: '#ffffff', muted: '#bdbdbd', price: '#ffffff', badge: '#ff5a1f' }, tex: 'stripes', texAmt: 35, fonts: { h: 'Anton', b: 'Oswald', p: 'Anton', upper: true }, layout: { headerStyle: 'blocks', priceStyle: 'tag', divider: 'line', badgeStyle: 'burst', imgBackdrop: 'plate', radius: 4 } },
   { id: 'dhaba', name: 'Desi Dhaba', colors: { bg: '#fff1d6', panel: '#fffaf0', panelA: .75, primary: '#b3261e', accent: '#f29f05', text: '#3b1d0f', muted: '#6e4a36', price: '#b3261e', badge: '#b3261e' }, tex: 'sunburst', texAmt: 35, fonts: { h: 'Teko', b: 'Kalam', p: 'Teko', upper: true }, layout: { headerStyle: 'ribbon', priceStyle: 'plain', divider: 'none', badgeStyle: 'circle', imgBackdrop: 'tile', radius: 16 } },
+  { id: 'bakery', name: 'Pastel Bakery', colors: { bg: '#fde8ec', panel: '#ffffff', panelA: .8, primary: '#c2185b', accent: '#f8a5c2', text: '#4a2c35', muted: '#7d5a66', price: '#c2185b', badge: '#ff6f9f' }, tex: 'dots', texAmt: 35, fonts: { h: 'Pacifico', b: 'Nunito', p: 'Fredoka', upper: false }, layout: { headerStyle: 'lines', priceStyle: 'plain', divider: 'none', badgeStyle: 'circle', imgBackdrop: 'circle', radius: 24 } },
+  { id: 'royal', name: 'Royal Maroon', colors: { bg: '#4a0e1c', panel: '#f2c46d', panelA: 0, primary: '#f2c46d', accent: '#f2c46d', text: '#fbeedd', muted: '#e0c9b0', price: '#f2c46d', badge: '#f2c46d' }, tex: 'sunburst', texAmt: 25, fonts: { h: 'Rozha One', b: 'Lato', p: 'Rozha One', upper: false }, layout: { headerStyle: 'lines', priceStyle: 'plain', divider: 'line', badgeStyle: 'burst', imgBackdrop: 'plate', radius: 0 } },
+  { id: 'leaf', name: 'Banana Leaf', colors: { bg: '#fffbea', panel: '#e3f1d4', panelA: .9, primary: '#1e6b34', accent: '#f2b705', text: '#24331f', muted: '#55634e', price: '#b23a1e', badge: '#b23a1e' }, tex: 'paper', texAmt: 40, fonts: { h: 'Yatra One', b: 'Nunito', p: 'Teko', upper: false }, layout: { headerStyle: 'bar', priceStyle: 'plain', divider: 'none', badgeStyle: 'circle', imgBackdrop: 'tile', radius: 14 } },
+  { id: 'tropical', name: 'Tropical Juice', colors: { bg: '#ff8a3d', panel: '#fff7ec', panelA: .95, primary: '#00897b', accent: '#ffd23f', text: '#1f3b38', muted: '#4d6461', price: '#ff5722', badge: '#00897b' }, tex: 'sunburst', texAmt: 30, fonts: { h: 'Luckiest Guy', b: 'Poppins', p: 'Luckiest Guy', upper: true }, layout: { headerStyle: 'pill', priceStyle: 'tag', divider: 'none', badgeStyle: 'burst', imgBackdrop: 'circle', radius: 26 } },
+  { id: 'diner', name: 'Retro Diner', colors: { bg: '#e8f4f2', panel: '#ffffff', panelA: 0, primary: '#d7263d', accent: '#1b998b', text: '#1d2b2a', muted: '#4a5a58', price: '#d7263d', badge: '#1b998b' }, tex: 'grid', texAmt: 35, fonts: { h: 'Righteous', b: 'Barlow Condensed', p: 'Righteous', upper: true }, layout: { headerStyle: 'underline', priceStyle: 'plain', divider: 'dashed', badgeStyle: 'pill', imgBackdrop: 'none', radius: 10 } },
+  { id: 'wok', name: 'Wok Red', colors: { bg: '#171717', panel: '#b71c1c', panelA: 0, primary: '#ff3b30', accent: '#ffc93c', text: '#fafafa', muted: '#c8c8c8', price: '#ffc93c', badge: '#ff3b30' }, tex: 'dots', texAmt: 30, fonts: { h: 'Bangers', b: 'Roboto Condensed', p: 'Bangers', upper: true }, layout: { headerStyle: 'blocks', priceStyle: 'plain', divider: 'bar', badgeStyle: 'burst', imgBackdrop: 'circle', radius: 0 } },
+  { id: 'mint', name: 'Mint Scoops', colors: { bg: '#dff7ef', panel: '#ffffff', panelA: .9, primary: '#ef5d8c', accent: '#7ad3c0', text: '#2d3a3a', muted: '#5b6b6b', price: '#ef5d8c', badge: '#ef5d8c' }, tex: 'dots', texAmt: 45, fonts: { h: 'Lilita One', b: 'Nunito', p: 'Lilita One', upper: false }, layout: { headerStyle: 'ribbon', priceStyle: 'tag', divider: 'none', badgeStyle: 'circle', imgBackdrop: 'circle', radius: 28 } },
+  { id: 'tea', name: 'Chai Kraft', colors: { bg: '#f6d66b', panel: '#fff6dc', panelA: .9, primary: '#6b3410', accent: '#2f4858', text: '#3a200c', muted: '#6a4a2c', price: '#6b3410', badge: '#2f4858' }, tex: 'paper', texAmt: 50, fonts: { h: 'Permanent Marker', b: 'Kalam', p: 'Permanent Marker', upper: false }, layout: { headerStyle: 'underline', priceStyle: 'plain', divider: 'none', badgeStyle: 'tag', imgBackdrop: 'none', radius: 12 } },
 ];
 
 const DEFAULT = {
@@ -507,6 +533,108 @@ const TEMPLATES = {
       Sec('Drinks', [I('Sweet Lassi', 80, { veg: 'veg', emoji: '🥛' }), I('Masala Chaas', 50, { veg: 'veg', emoji: '🥛' }), I('Kulhad Chai', 30, { veg: 'veg', emoji: '☕' })], { col: '2', style: 'card', per: '3' })
     ]
   }),
+  burger: () => ({
+    theme: 'street', over: { size: 'tvl', layout: { columns: 3, widths: 'equal', itemStyle: 'card', perRow: 2 }, brand: { header: 'left', name: 'Smash Street', tagline: 'Burgers · Fries · Shakes', promo: 'Students get 10% off — show your college ID', promoPos: 'bottom', footer: 'Prices incl. GST', contact: 'Order on Swiggy & Zomato' } },
+    sections: [
+      Sec('Burgers', [I('Classic Smash', 179, { veg: 'nonveg', emoji: '🍔' }), I('Double Cheese', 249, { veg: 'nonveg', emoji: '🍔', badge: 'Bestseller' }),
+        I('Crispy Chicken', 219, { veg: 'nonveg', emoji: '🍔' }), I('Paneer Tikka', 199, { veg: 'veg', emoji: '🍔' })], { col: '1' }),
+      Sec('Sides', [I('Fries', '', { veg: 'veg', emoji: '🍟', variants: 'Reg=99, Large=139' }), I('Loaded Fries', 169, { veg: 'veg', emoji: '🍟' }),
+        I('Chicken Nuggets', 149, { veg: 'nonveg', emoji: '🍗', desc: '6 pc with dip' }), I('Onion Rings', 129, { veg: 'veg', emoji: '🧅' })], { col: '2' }),
+      Sec('Thick Shakes', [I('Oreo', 159), I('Biscoff', 189, { badge: 'New' }), I('Cold Coffee', 139)], { col: '2', style: 'list' }),
+      Sec('Combos', [I('Smash Meal', 299, { oldPrice: '377', badge: 'SAVE {save}', emoji: '🍔', wide: true, desc: 'Classic Smash + Fries + Coke' }),
+        I('Duo Box', 549, { oldPrice: '728', badge: 'SAVE {save}', emoji: '🍟', wide: true, desc: '2 Double Cheese + 2 Fries + 2 Shakes' }),
+        I('Family Feast', 899, { emoji: '🥤', wide: true, desc: '4 burgers, 2 large fries, 8 nuggets, 4 Cokes' })], { col: '3' })
+    ]
+  }),
+  bakery: () => ({
+    theme: 'bakery', over: { size: 'a4p', layout: { columns: 2, widths: 'equal', itemStyle: 'card', perRow: 3 }, brand: { header: 'center', name: 'Sugar & Crumb', tagline: 'Freshly baked every morning', promo: 'Order cakes 24 hrs ahead · Custom designs welcome', promoPos: 'bottom', footer: 'Eggless available on request', contact: '@sugarandcrumb' } },
+    sections: [
+      Sec('Cakes', [I('Black Forest', '', { emoji: '🍰', variants: '½ kg=450, 1 kg=850' }), I('Red Velvet', '', { emoji: '🍰', badge: 'Bestseller', variants: '½ kg=550, 1 kg=1050' }),
+        I('Choco Truffle', '', { emoji: '🎂', variants: '½ kg=520, 1 kg=990' }), I('Pineapple', '', { emoji: '🍰', variants: '½ kg=400, 1 kg=750' })], { col: '1', per: '2' }),
+      Sec('Pastries & Bakes', [I('Cupcake', 79, { emoji: '🧁' }), I('Donut', 89, { emoji: '🍩' }), I('Brownie', 99, { emoji: '🍫' }),
+        I('Croissant', 129, { emoji: '🥐' }), I('Cookies (4)', 149, { emoji: '🍪' }), I('Cheesecake', 189, { emoji: '🍰', badge: 'New' })], { col: '2' }),
+      Sec('Party Box', [I('12 cupcakes + 6 donuts', 799, { oldPrice: '999', badge: 'SAVE {save}', emoji: '🧁', wide: true })], { col: '2' })
+    ]
+  }),
+  chai: () => ({
+    theme: 'tea', over: { size: 'sq', layout: { columns: 2, widths: 'equal', itemStyle: 'list', perRow: 1 }, brand: { header: 'center', name: 'Chai Adda', tagline: 'Kadak chai, garam baatein', promo: 'Chai + Bun Maska ₹55', promoPos: 'corner', footer: '', contact: '' } },
+    sections: [
+      Sec('Chai', [I('Cutting Chai', 15), I('Masala Chai', 25), I('Adrak Chai', 25), I('Elaichi Chai', 30), I('Kulhad Chai', 40, { badge: 'Must try' })], { col: '1' }),
+      Sec('Coffee & more', [I('Filter Coffee', 35), I('Cold Coffee', 80), I('Lemon Tea', 30)], { col: '1' }),
+      Sec('Snacks', [I('Bun Maska', 40), I('Samosa (2)', 30), I('Vada Pav', 30), I('Poha', 50), I('Masala Maggi', 60), I('Bread Pakoda', 40)], { col: '2', heroEmoji: '☕🥟', heroH: 5, heroPos: 'bottom' })
+    ]
+  }),
+  juice: () => ({
+    theme: 'tropical', over: { size: 'story', layout: { columns: 1, widths: 'equal', itemStyle: 'card', perRow: 3 }, brand: { header: 'center', name: 'Squeeze', tagline: 'Cold-pressed · No added sugar', promo: 'Any 2 juices for ₹169', promoPos: 'top', footer: 'All juices 350 ml', contact: '@squeeze.juicebar' } },
+    sections: [
+      Sec('Fresh Juices', [I('Orange', 99, { emoji: '🍊' }), I('Watermelon', 89, { emoji: '🍉' }), I('Mosambi', 89, { emoji: '🍋' }),
+        I('Pineapple', 99, { emoji: '🍍' }), I('Mango', 129, { emoji: '🥭', badge: 'Seasonal' }), I('Mixed Fruit', 119, { emoji: '🍹' })]),
+      Sec('Smoothies', [I('Banana Peanut', 149, { emoji: '🍌' }), I('Berry Blast', 169, { emoji: '🍓' }), I('Green Detox', 159, { emoji: '🥬', badge: 'New' })]),
+      Sec('Bowls', [I('Fruit Bowl', 149, { emoji: '🥗', desc: 'Seasonal fruits, honey, seeds' }), I('Acai Bowl', 249, { emoji: '🫐', desc: 'Acai, banana, granola, berries' })], { per: '2' })
+    ]
+  }),
+  southindian: () => ({
+    theme: 'leaf', over: { size: 'a4p', layout: { columns: 2, widths: 'equal', itemStyle: 'list', perRow: 1 }, brand: { header: 'banner', name: 'Annapoorna Tiffin Centre', tagline: 'Pure Veg · Since 1972', promo: 'Breakfast 7–11 AM · Meals 12–3 PM', promoPos: 'top', footer: 'Served with chutney & sambar', contact: 'Gandhi Bazaar, Bengaluru' } },
+    sections: [
+      Sec('Tiffin', [I('Idli (2 pc)', 50), I('Medu Vada (2 pc)', 60), I('Idli Vada', 70), I('Ven Pongal', 80), I('Rava Upma', 60), I('Kesari Bath', 50)], { col: '1' }),
+      Sec('Dosa', [I('Plain Dosa', 70), I('Masala Dosa', 90, { badge: 'Bestseller' }), I('Mysore Masala', 110), I('Onion Rava', 110), I('Ghee Roast', 130), I('Paper Dosa', 120)], { col: '1' }),
+      Sec('Meals', [I('South Indian Meals', 180, { emoji: '🍛', desc: 'Rice, sambar, rasam, 2 poriyal, curd, papad, payasam' }), I('Curd Rice', 90, { emoji: '🍚' }), I('Lemon Rice', 90, { emoji: '🍋' })], { col: '2', style: 'row' }),
+      Sec('Beverages', [I('Filter Coffee', 40, { emoji: '☕' }), I('Badam Milk', 60, { emoji: '🥛' }), I('Buttermilk', 30, { emoji: '🥛' })], { col: '2', style: 'card', per: '3' })
+    ]
+  }),
+  biryani: () => ({
+    theme: 'royal', over: { size: 'a4l', layout: { columns: 3, widths: 'wide-left', itemStyle: 'list', perRow: 1 }, brand: { header: 'center', name: "Nawab's Biryani House", tagline: 'Slow-cooked Hyderabadi dum', promo: 'Family Pack: 2 Full Biryani + 2 Kebabs + 4 Drinks — ₹1,499', promoPos: 'bottom', footer: 'Prices incl. GST', contact: 'Call 90000 12345' } },
+    sections: [
+      Sec('Dum Biryani', [I('Chicken Dum Biryani', '', { veg: 'nonveg', emoji: '🍛', badge: 'Bestseller', variants: 'Half=219, Full=349, Family=899' }),
+        I('Mutton Biryani', '', { veg: 'nonveg', emoji: '🍛', variants: 'Half=299, Full=479, Family=1199' }),
+        I('Egg Biryani', '', { veg: 'nonveg', emoji: '🍛', variants: 'Half=169, Full=259' }),
+        I('Veg Biryani', '', { veg: 'veg', emoji: '🍛', variants: 'Half=159, Full=249' })], { col: '1', style: 'row' }),
+      Sec('Kebabs', [I('Chicken 65', 249, { veg: 'nonveg' }), I('Tangdi Kebab', 299, { veg: 'nonveg' }), I('Seekh Kebab', 279, { veg: 'nonveg' }), I('Paneer Tikka', 239, { veg: 'veg' })], { col: '2' }),
+      Sec('Sides', [I('Raita', 49, { veg: 'veg' }), I('Mirchi ka Salan', 59, { veg: 'veg' })], { col: '2' }),
+      Sec('Desserts', [I('Double ka Meetha', 99, { veg: 'veg' }), I('Phirni', 89, { veg: 'veg' }), I('Qubani ka Meetha', 119, { veg: 'veg' })], { col: '3', heroEmoji: '🍮', heroH: 6 }),
+      Sec('Drinks', [I('Sweet Lassi', 79), I('Soft Drink', 40), I('Mineral Water', 20)], { col: '3' })
+    ]
+  }),
+  momos: () => ({
+    theme: 'wok', over: { size: 'tvp', layout: { columns: 2, widths: 'equal', itemStyle: 'list', perRow: 1 }, brand: { header: 'banner', name: 'Momo Station', tagline: 'Steamed · Fried · Tandoori', promo: 'Free schezwan dip with every plate', promoPos: 'corner', footer: '8 pc per plate', contact: '' } },
+    sections: [
+      Sec('Momos', [I('Veg Momos', '', { veg: 'veg', emoji: '🥟', variants: 'Steamed=99, Fried=119, Tandoori=149' }),
+        I('Paneer Momos', '', { veg: 'veg', emoji: '🥟', variants: 'Steamed=129, Fried=149, Tandoori=179' }),
+        I('Chicken Momos', '', { veg: 'nonveg', emoji: '🥟', badge: 'HOT 🔥', variants: 'Steamed=139, Fried=159, Tandoori=189' }),
+        I('Kurkure Momos', 169, { veg: 'veg', emoji: '🥟' })], { col: '1', style: 'row' }),
+      Sec('Noodles', [I('Veg Hakka', 129, { veg: 'veg' }), I('Chicken Hakka', 159, { veg: 'nonveg' }), I('Schezwan Noodles', 149, { veg: 'veg' })], { col: '2', heroEmoji: '🍜', heroH: 6 }),
+      Sec('Rice', [I('Veg Fried Rice', 139, { veg: 'veg' }), I('Chilli Garlic Rice', 149, { veg: 'veg' }), I('Chicken Fried Rice', 169, { veg: 'nonveg' })], { col: '2' }),
+      Sec('Platter', [I('Momo Platter', 249, { oldPrice: '327', badge: 'SAVE {save}', emoji: '🥟', desc: '4 steamed + 4 fried + 4 tandoori' })], { col: '2', style: 'card', per: '1' })
+    ]
+  }),
+  icecream: () => ({
+    theme: 'mint', over: { size: 'ig45', layout: { columns: 2, widths: 'wide-left', itemStyle: 'card', perRow: 3 }, brand: { header: 'center', name: 'Scoops', tagline: 'Hand-churned ice cream', promo: 'Buy 2 scoops, get 1 free every Wednesday', promoPos: 'bottom', footer: '', contact: '' } },
+    sections: [
+      Sec('Scoops', [I('Vanilla Bean', 79, { emoji: '🍨' }), I('Belgian Choco', 89, { emoji: '🍨' }), I('Strawberry', 79, { emoji: '🍓' }),
+        I('Alphonso Mango', 99, { emoji: '🥭', badge: 'Seasonal' }), I('Butterscotch', 79, { emoji: '🍦' }), I('Pista Kulfi', 99, { emoji: '🍦' })], { col: '1' }),
+      Sec('Sundaes', [I('Brownie Sundae', 189, { emoji: '🍫' }), I('Banana Split', 219, { emoji: '🍌' }), I('Death by Chocolate', 249, { emoji: '🍨', badge: 'Bestseller' })], { col: '2', style: 'row', per: '1' }),
+      Sec('Shakes', [I('Thick Shake', 149), I('Cold Coffee', 129), I('Royal Falooda', 159)], { col: '2', style: 'list' })
+    ]
+  }),
+  diner: () => ({
+    theme: 'diner', over: { size: 'a4p', layout: { columns: 2, widths: 'wide-left', itemStyle: 'row', perRow: 1 }, brand: { header: 'left', name: 'Sunny Side Diner', tagline: 'All-day breakfast', promo: 'Free refills on filter coffee', promoPos: 'top', footer: 'Prices incl. GST', contact: 'Open 7 AM – 4 PM' } },
+    sections: [
+      Sec('Breakfast', [I('Pancake Stack', 249, { emoji: '🥞', desc: 'Maple syrup, butter, berries' }), I('Eggs Your Way', 199, { emoji: '🍳', desc: 'Fried, scrambled or omelette, with toast' }),
+        I('Belgian Waffles', 229, { emoji: '🧇', desc: 'Nutella or honey butter' }),
+        I('Big Breakfast', 399, { oldPrice: '479', badge: 'SAVE {save}', emoji: '🍳', desc: 'Eggs, sausages, hash brown, beans, toast & coffee' })], { col: '1' }),
+      Sec('Sandwiches', [I('Club Sandwich', 249), I('Grilled Cheese', 179), I('BLT', 229), I('Egg Mayo', 159)], { col: '2', style: 'list' }),
+      Sec('Drinks', [I('Filter Coffee', 99), I('Cappuccino', 149), I('Fresh OJ', 129), I('Milkshake', 179)], { col: '2', style: 'list', heroEmoji: '☕', heroH: 6, heroPos: 'bottom' })
+    ]
+  }),
+  bar: () => ({
+    theme: 'neon', over: { size: 'tvl', layout: { columns: 3, widths: 'equal', itemStyle: 'list', perRow: 1 }, brand: { header: 'center', name: 'The Neon Tap', tagline: 'Cocktails · Craft beer · Bar bites', promo: 'Happy Hour 5–8 PM · 1+1 on all drinks', promoPos: 'bottom', footer: 'Drink responsibly · 25+ only', contact: '' } },
+    sections: [
+      Sec('Cocktails', [I('Mojito', 349), I('Margarita', 399), I('Long Island Iced Tea', 549, { badge: 'Strong' }), I('Whiskey Sour', 449), I('Cosmopolitan', 399)], { col: '1', heroEmoji: '🍹🍸', heroH: 7, heroPos: 'bottom' }),
+      Sec('Beer', [I('Draught Pint', 299, { oldPrice: '399' }), I('Craft Wheat', 349), I('Bucket of 5', 999, { badge: 'Value deal' })], { col: '2' }),
+      Sec('Mocktails', [I('Virgin Mojito', 199), I('Blue Lagoon', 219), I('Watermelon Cooler', 199)], { col: '2' }),
+      Sec('Bar Bites', [I('Peri Peri Fries', 199), I('Loaded Nachos', 279), I('Chicken Wings', 349), I('Paneer Tikka', 299), I('Masala Peanuts', 149)], { col: '3', heroEmoji: '🍟🍗', heroH: 7, heroPos: 'bottom' })
+    ]
+  }),
   blank: () => ({ theme: 'crispy', over: { layout: { columns: 2, widths: 'equal' }, brand: { header: 'left', name: 'Your Restaurant' } }, sections: [Sec('Section', [I('New item', 99)])] })
 };
 
@@ -527,6 +655,13 @@ function applyTheme(s, id) {
   const th = THEMES.find(t => t.id === id); if (!th) return;
   s.theme = id; Object.assign(s.colors, th.colors); s.tex = th.tex; s.texAmt = th.texAmt; Object.assign(s.fonts, th.fonts); Object.assign(s.layout, th.layout);
 }
+const TPL_META = [
+  ['chicken', 'Fried chicken board', 'Fast food'], ['burger', 'Burger joint (TV)', 'Fast food'], ['pizza', 'Pizzeria', 'Fast food'],
+  ['momos', 'Momos & Chinese (TV portrait)', 'Fast food'], ['dhaba', 'Desi dhaba', 'Indian'], ['southindian', 'South Indian tiffin', 'Indian'],
+  ['biryani', 'Biryani house (landscape)', 'Indian'], ['chai', 'Chai stall (Instagram)', 'Café'], ['cafe', 'Café chalkboard (TV)', 'Café'],
+  ['diner', 'All-day breakfast diner', 'Café'], ['bakery', 'Bakery & cakes', 'Sweet'], ['icecream', 'Ice cream parlour (4:5)', 'Sweet'],
+  ['juice', 'Juice bar (Story)', 'Drinks'], ['bar', 'Bar & happy hour (TV)', 'Drinks'], ['blank', 'Blank', 'Start fresh']
+];
 function buildTemplate(key) {
   const t = TEMPLATES[key](); const s = clone(DEFAULT); applyTheme(s, t.theme); deepAssign(s, t.over); s.sections = t.sections; return s;
 }
@@ -578,7 +713,8 @@ function itemHtml(it, secStyle) {
   const st = listMode ? 'list' : (it.wide ? 'row' : secStyle);
   const hasImg = !listMode && (it.img || it.emoji);
   const badgeTxt = (it.badge || '').replace('{save}', saveCalc(it.price, it.oldPrice)).trim();
-  const badge = badgeTxt ? `<div class="bdg${hasImg ? '' : ' inl'}"><span>${esc(badgeTxt)}</span></div>` : '';
+  const bf = Math.max(.55, Math.min(1, 8.5 / Math.max(...badgeTxt.split(/\s+/).map(w => w.length), badgeTxt.length / 2)));
+  const badge = badgeTxt ? `<div class="bdg${hasImg ? '' : ' inl'}" style="--bf:${bf.toFixed(2)}"><span>${esc(badgeTxt)}</span></div>` : '';
   const cur = S.brand.currency ? `<span class="cur">${esc(S.brand.currency)}</span>` : '';
   const img = hasImg ? `<div class="it-img">${it.img ? `<img src="${esc(it.img)}" alt="">` : `<span class="emo">${esc(it.emoji)}</span>`}${badge}</div>` : '';
   const vars = parseVariants(it.variants);
@@ -1058,11 +1194,30 @@ $$('.pane[data-pane=design],.pane[data-pane=brand]').forEach(p => { p.addEventLi
 $('#swatches').addEventListener('click', e => { const b = e.target.closest('.sw'); if (!b) return; applyTheme(S, b.dataset.theme); syncGlobal(); schedule(); });
 const mp = $('.pane[data-pane=menu]');
 mp.addEventListener('input', onMenuInput); mp.addEventListener('change', onMenuInput); mp.addEventListener('click', onAction);
-$('#tplSel').addEventListener('change', e => {
-  const k = e.target.value; e.target.value = ''; if (!k) return;
-  if (!confirm('Replace the current poster with this template? (Save project first if you want to keep it.)')) return;
-  S = buildTemplate(k); afterReplace();
+function openGallery() {
+  const g = $('#tgrid'); 
+  if (!g.childElementCount) {
+    let cat = '';
+    g.innerHTML = TPL_META.map(([k, name, c]) => {
+      const t = TEMPLATES[k](), th = THEMES.find(x => x.id === t.theme), sz = SIZES[(t.over && t.over.size) || 'a4p'];
+      const head = c !== cat ? `<h4 class="tcat">${esc(c)}</h4>` : ''; cat = c;
+      return `${head}<button class="tcard" data-tpl="${k}"><span class="tthumb" style="background:${th.colors.bg}"><span class="tfb" style="color:${th.colors.primary};font-family:${fstack(th.fonts.h)}">${esc(name)}</span>${k === 'blank' ? '' : `<img src="menu-templates/${k}.webp" alt="" loading="lazy" onerror="this.remove()">`}</span><b>${esc(name)}</b><small>${esc(sz[0].replace(/ \(.*\)/, ''))} · ${esc(th.name)}</small></button>`;
+    }).join('');
+  }
+  $('#keepBrand').checked = !!(S.brand.logo || (S.brand.name && !TPL_META.some(([k]) => { try { return TEMPLATES[k]().over.brand.name === S.brand.name; } catch (e) { return false; } })));
+  $('#tplModal').classList.add('show');
+}
+$('#btnTpl').addEventListener('click', openGallery);
+$('#tplModal').addEventListener('click', e => {
+  if (e.target.id === 'tplModal' || e.target.closest('#tplClose')) { $('#tplModal').classList.remove('show'); return; }
+  const c = e.target.closest('.tcard'); if (!c) return;
+  const keep = $('#keepBrand').checked, old = S.brand;
+  const n = buildTemplate(c.dataset.tpl);
+  if (keep) ['name', 'tagline', 'logo', 'logoOrig', 'contact', 'currency'].forEach(k => { if (old[k]) n.brand[k] = old[k]; });
+  if (keep && old.logo && n.brand.header === 'none') n.brand.header = 'left';
+  S = n; afterReplace(); $('#tplModal').classList.remove('show'); toast('Template applied — your previous poster was replaced');
 });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#tplModal').classList.remove('show'); });
 $('#zoomSel').addEventListener('change', layoutStage);
 $('#shotClose').addEventListener('click', () => { $('#shot').classList.remove('show'); URL.revokeObjectURL($('#shot img').src); });
 window.addEventListener('resize', layoutStage);
