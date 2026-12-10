@@ -1,4 +1,4 @@
-const CACHE = "pocket-tools-v1";
+const CACHE = "pocket-tools-v2";
 const ASSETS = [
   "./",
   "index.html",
@@ -6,11 +6,13 @@ const ASSETS = [
   "snooker.html",
   "matchmaker.html",
   "groups.html",
+  "menu-poster.html",
   "manifest.webmanifest",
   "icon-scoreboard.png",
   "icon-snooker.png",
   "icon-matchmaker.png",
-  "icon-groups.png"
+  "icon-groups.png",
+  "icon-menu-poster.png"
 ];
 
 self.addEventListener("install", (ev) => {

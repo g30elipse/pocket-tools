@@ -127,7 +127,7 @@ async function main() {
   assert.strictEqual(manifest.icons.length, 4);
   new Function(read("sw.js"));
 
-  for (const f of ["index.html", "scoreboard.html", "snooker.html", "matchmaker.html", "groups.html"]) {
+  for (const f of ["index.html", "scoreboard.html", "snooker.html", "matchmaker.html", "groups.html", "menu-poster.html"]) {
     const html = read(f);
     const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
     assert(scripts.length >= 1, `${f} should contain script`);
