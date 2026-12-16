@@ -62,7 +62,8 @@ All checks should print `OK` and the script should exit with status 0.
 ├── icon-*.png              # Home-screen / PWA icons, one per tool
 ├── manifest.webmanifest    # PWA manifest
 ├── sw.js                   # Service worker (offline cache)
-└── test.js                 # Node.js test suite
+├── test.js                 # Node.js test suite
+└── LICENSE                 # MIT License
 ```
 
 Each tool is deliberately one self-contained HTML file, so it can be copied, shared, or hosted on its own. Tools hand data to each other through `localStorage` keys and URL hashes (for example, Group builder can send its groups to Matchmaker, and Scoreboard/Snooker accept player names via `#p1=…&p2=…`).
@@ -80,4 +81,4 @@ The site is plain static files, so it can be hosted anywhere that serves a folde
 
 ## License
 
-No license has been specified for this repository yet.
+This project is licensed under the [MIT License](LICENSE).
